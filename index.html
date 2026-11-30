@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangul Reading</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hangul Reading">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7FB">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --accent:#7A1F2B; --accent-soft:#F6E9EB; --ground:#F6F7FB; --card:#FFFFFF;
+  --ink:#1B1F2A; --muted:#5A6070; --line:#D7DBE6; --rule:#ECEEF4;
+  --ok:#1F6B45; --ok-soft:#E5F2EA; --bad:#A2470A; --bad-soft:#FBEDE3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation}
+.ko{font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+button,input,a{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.screen{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:22px;
+  padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 96px)}
+.panel{display:flex;flex-direction:column;gap:22px}
+.panel[hidden]{display:none}
+h1{margin:0;font-size:28px;font-weight:700}
+.card{background:var(--card);border-radius:18px}
+.empty{padding:18px;color:var(--muted);font-size:15px}
+.note{font-size:14px;color:var(--muted);margin:0}
+.error{padding:16px;border-radius:14px;background:var(--bad-soft);color:var(--bad)}
+.block{display:flex;flex-direction:column;gap:10px}
+.block[hidden]{display:none}
+.label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);padding:0 16px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+.chip svg{display:none}
+.chip[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip[aria-pressed="true"] svg{display:block}
+.modes{display:flex;flex-direction:column;gap:10px}
+.mode{min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:left;padding:10px 16px;display:flex;flex-direction:column;gap:2px}
+.mode b{font-size:16px;font-weight:600;color:var(--ink)}.mode span{font-size:13px;color:var(--muted)}
+.mode[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.mode[aria-pressed="true"] b{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:22px}.tile span{font-size:12px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#E6E9F2;padding:4px;border-radius:14px}
+.seg button{height:48px;border:0;border-radius:11px;background:transparent;font-size:17px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(20,30,60,.12)}
+.primary{height:58px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
+.secondary{height:50px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+.primary:disabled,.secondary:disabled{opacity:.5}
+/* min-height fits the tallest card front in words.csv at 390px wide (369px), so the card keeps
+   one height on front and back and from card to card, and the buttons below never move. */
+.big{width:100%;border:0;color:var(--ink);min-height:384px;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px}
+.face{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:100%}
+.face[hidden]{display:none}
+.face .ko{font-size:44px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.face .en{font-size:19px;font-weight:600}
+.face .pl{font-size:17px;color:var(--muted)}
+.face .rom{font-size:30px;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+.face .rom .w{white-space:nowrap}
+.rules{display:flex;flex-direction:column;gap:14px}
+.rule{padding:18px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.rule-title{margin:0;font-size:19px;font-weight:700;line-height:1.3}
+.rule-text{margin:0;font-size:16px;line-height:1.5}
+.ex{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:var(--ground)}
+.ex-ko{font-size:20px;font-weight:600;line-height:1.35;word-break:keep-all}
+.ex-pron{font-size:15px;color:var(--muted);word-break:keep-all}
+.ex-rom{font-size:17px;font-weight:600;color:var(--accent);line-height:1.4}
+.ex-rom .w{white-space:nowrap}
+.rule-source{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--accent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+/* Backup buttons, as in Hangul Quiz; scoped so .fill cannot clash with the progress bar. */
+#statsBackup{gap:8px}
+#statsBackup .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#statsBackup .outline{height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+#statsBackup .fill{height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--card);font-size:16px;font-weight:600}
+.qword{min-height:180px;display:flex;align-items:center;justify-content:center;padding:24px 20px;text-align:center}
+.qword .ko{font-size:44px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.answer{display:flex;flex-direction:column;gap:10px}
+.answer input{height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px;font-size:20px;color:var(--ink)}
+.answer input:focus{outline:none;border:2px solid var(--accent)}
+.answer input:read-only{color:var(--muted)}
+.primary[hidden]{display:none}
+.feedback{padding:18px 20px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.feedback[hidden]{display:none}
+.feedback .result{font-size:19px;font-weight:700}
+.feedback .rom{font-size:26px;font-weight:700;overflow-wrap:anywhere}
+.feedback .rom .w{white-space:nowrap}
+.feedback[data-result="correct"]{background:var(--ok-soft)}
+.feedback[data-result="correct"] .result,.feedback[data-result="correct"] .rom{color:var(--ok)}
+.feedback[data-result="wrong"]{background:var(--bad-soft)}
+.feedback[data-result="wrong"] .result,.feedback[data-result="wrong"] .rom{color:var(--bad)}
+/* Result view, as in Hangul Quiz. A row stacks Korean, romanisation and what was typed,
+   because phrases are longer than Hangul Quiz's single letters. */
+h2{margin:0;font-size:28px;font-weight:700}
+.muted{color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:10px}
+.score{padding:28px 24px;display:flex;align-items:center;justify-content:space-between}
+.score b{font-size:52px;line-height:1;color:var(--accent)}
+.list{display:flex;flex-direction:column}
+.row{display:flex;flex-direction:column;gap:4px;padding:12px 18px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.row:last-child{border-bottom:0}
+.row .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
+.row .r{font-size:17px;font-weight:600}
+.row .r .w{white-space:nowrap}
+.row .p{font-size:14px;color:var(--bad);white-space:pre-wrap}
+.row .d{font-size:16px;font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav .secondary{height:58px}
+/* Statistics view: per-phrase table, CSS as in Hangul Quiz. Columns: Phrase | Tested | Right.
+   The Phrase cell holds the Korean (breaks only between words) with the romanisation below it. */
+.table{overflow:hidden}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;padding:10px 16px;align-items:center;border-bottom:1px solid var(--rule)}
+.trow:last-child{border-bottom:0}
+.thead{font-size:12px;font-weight:600;color:var(--muted)}
+.trow .ph{min-width:0}
+.trow .ph .ko{display:block;font-size:18px;font-weight:700;line-height:1.35;word-break:keep-all}
+.trow .ph .r{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.trow .ph .r .w{white-space:nowrap}
+.num{text-align:right;font-size:15px}
+.low{color:var(--bad);font-weight:700}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:6px 12px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabbar button{height:52px;border:0;border-radius:12px;background:transparent;font-size:16px;font-weight:600;color:var(--muted)}
+.tabbar button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+
+<main class="screen">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1">한글</div>
+    <p class="note" id="countLine">Loading words…</p>
+  </header>
+  <div id="loadError" class="error" role="alert" hidden></div>
+
+  <!-- Rules -->
+  <section class="panel" id="rules" role="tabpanel" aria-labelledby="tabRules" hidden>
+    <h1>Rules</h1>
+    <div class="card empty" id="rulesInfo">Loading rules…</div>
+    <div class="rules" id="rulesList"></div>
+    <div id="rulesError" class="error" role="alert" hidden></div>
+  </section>
+
+  <!-- Learn -->
+  <section class="panel" id="learn" role="tabpanel" aria-labelledby="tabLearn" hidden>
+    <h1>Learn</h1>
+    <div class="panel" id="learnSetup">
+      <div class="block">
+        <span class="label">Categories</span>
+        <div class="chips" data-setting="cats"></div>
+      </div>
+      <div class="block">
+        <span class="label">Word order</span>
+        <div class="modes" data-setting="mode">
+          <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
+          <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
+          <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+        </div>
+      </div>
+      <button type="button" class="primary" id="learnStart" disabled>Start</button>
+    </div>
+    <div class="panel" id="learnDeck" hidden>
+      <p class="note" id="learnCounter"></p>
+      <button type="button" class="big" id="learnCard">
+        <span class="face" id="learnFront">
+          <span class="ko" lang="ko" data-field="ko"></span>
+          <span class="en" data-field="en"></span>
+          <span class="pl" data-field="pl"></span>
+        </span>
+        <span class="face" id="learnBack" hidden>
+          <span class="rom" data-field="syl"></span>
+        </span>
+      </button>
+      <div class="nav">
+        <button type="button" class="secondary" id="learnPrev">Previous</button>
+        <button type="button" class="primary" id="learnNext">Next</button>
+      </div>
+      <button type="button" class="secondary" id="learnEnd">End</button>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz">
+    <h1>Quiz</h1>
+    <div class="panel" id="quizSetup">
+    <div class="tiles">
+      <div class="tile"><b id="tSessions">0</b><span>Sessions</span></div>
+      <div class="tile"><b id="tAccuracy">–</b><span>Accuracy</span></div>
+      <div class="tile"><b id="tUntested">0</b><span>Never tested</span></div>
+    </div>
+    <div class="block">
+      <span class="label">Categories</span>
+      <div class="chips" data-setting="cats"></div>
+    </div>
+    <div class="block">
+      <span class="label">Questions</span>
+      <div class="seg" data-setting="length">
+        <button type="button" data-len="10">10</button>
+        <button type="button" data-len="20">20</button>
+        <button type="button" data-len="50">50</button>
+      </div>
+    </div>
+    <div class="block">
+      <span class="label">Word order</span>
+      <div class="modes" data-setting="mode">
+        <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
+        <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
+        <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="quizStart" disabled>Start quiz</button>
+      <button type="button" class="secondary" id="statsBtn">Statistics and backup</button>
+    </div>
+    </div>
+    <div class="panel" id="quizRun" hidden>
+      <div class="topbar">
+        <button type="button" class="iconbtn" id="quizQuit" aria-label="Quit quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <p class="note" id="quizCounter"></p>
+      </div>
+      <div class="bar" id="quizBar" role="progressbar" aria-label="Progress" aria-valuemin="0"><div class="fill"></div></div>
+      <div class="card qword"><span class="ko" lang="ko" id="quizWord"></span></div>
+      <div class="card feedback" id="quizFeedback" hidden>
+        <span class="result" data-field="label"></span>
+        <span class="rom" data-field="syl"></span>
+      </div>
+      <form class="answer" id="quizForm" novalidate>
+        <input type="text" id="quizAnswer" aria-label="Romanisation" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+        <button type="submit" class="primary" id="quizNext">Next</button>
+      </form>
+    </div>
+    <div class="panel" id="quizResult" hidden>
+      <span class="muted" style="font-size:14px;font-weight:600" id="quizMeta"></span>
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:4px"><b id="quizScore"></b><span class="muted" style="font-size:15px">correct</span></div>
+        <span style="font-size:32px;font-weight:700" id="quizPct"></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="label">Missed this time</span>
+        <div class="card list" id="quizMissed"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="quizAgain">New quiz</button>
+        <button type="button" class="secondary" id="quizBack">Back</button>
+      </div>
+    </div>
+    <!-- Statistics view, as in Hangul Quiz -->
+    <div class="panel" id="quizStats" hidden>
+      <div class="topbar" style="justify-content:flex-start">
+        <button type="button" class="iconbtn" id="statsBack" aria-label="Back to quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 style="font-size:26px">Statistics</h2>
+      </div>
+      <!-- Backup block, as in Hangul Quiz. -->
+      <div class="block" id="statsBackup">
+        <span class="label">Backup</span>
+        <div class="two">
+          <button type="button" class="fill" id="exportBtn">Export stats</button>
+          <button type="button" class="outline" id="importBtn">Import stats</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <p class="note" id="backupMsg" hidden></p>
+      </div>
+      <span class="label" id="pastHead">Past quizzes</span>
+      <div class="card list" id="sPast"></div>
+      <div id="statsHead" style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="label">Per phrase</span>
+        <span class="muted" style="font-size:13px">Most failed first</span>
+      </div>
+      <div class="card table" id="sTable"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <div>
+    <button type="button" role="tab" id="tabRules" data-tab="rules" aria-controls="rules" aria-selected="false">Rules</button>
+    <button type="button" role="tab" id="tabLearn" data-tab="learn" aria-controls="learn" aria-selected="false">Learn</button>
+    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="true">Quiz</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'hangulReading.v1';
+  var TABS = ['rules', 'learn', 'quiz'];
+  var MODES = ['random', 'least', 'failed'];
+  // Mode names as shown on the Word order buttons.
+  var MODE_NAMES = { random: 'Random', least: 'Least tested', failed: 'Most failed' };
+  var LENGTHS = [10, 20, 50];
+  var data = load();
+  var words = [];
+  var rules = [];
+
+  // ---------- storage ----------
+  function blank() { return { stats: {}, sessions: [], settings: { length: 20, mode: 'least', cats: [] } }; }
+  function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  // Repairs damaged values in a stored or imported object; returns null if it is not usable.
+  // Missing or damaged settings are taken from fallback (defaults on load, current settings on import).
+  function clean(d, fallback) {
+    if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) return null;
+    if (!isObject(d.settings)) d.settings = { length: fallback.length, mode: fallback.mode, cats: fallback.cats.slice() };
+    if (!Array.isArray(d.settings.cats)) d.settings.cats = [];
+    if (MODES.indexOf(d.settings.mode) === -1) d.settings.mode = fallback.mode;
+    if (LENGTHS.indexOf(d.settings.length) === -1) d.settings.length = fallback.length;
+    return d;
+  }
+  function load() {
+    try {
+      var d = clean(JSON.parse(localStorage.getItem(KEY)), blank().settings);
+      if (d) return d;
+    } catch (e) {}
+    return blank();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+
+  // ---------- categories ----------
+  // settings.cats = [] means All; otherwise the ticked category names.
+  function categories() {
+    var seen = {}, out = [];
+    words.forEach(function (w) { if (!seen[w.cat]) { seen[w.cat] = 1; out.push(w.cat); } });
+    return out;
+  }
+  // Drops saved categories that are no longer in words.csv; all ticked means All.
+  function cleanCats() {
+    var known = categories();
+    data.settings.cats = data.settings.cats.filter(function (c) { return known.indexOf(c) !== -1; });
+    if (data.settings.cats.length === known.length) data.settings.cats = [];
+  }
+  var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  function renderCats() {
+    var cats = data.settings.cats;
+    var html = '<button type="button" class="chip" data-cat="" aria-pressed="' + (!cats.length) + '">' + TICK + 'All</button>';
+    categories().forEach(function (c) {
+      html += '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (cats.indexOf(c) !== -1) + '">' + TICK + esc(c) + '</button>';
+    });
+    all('[data-setting="cats"]').forEach(function (el) { el.innerHTML = html; });
+  }
+  all('[data-setting="cats"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var c = b.dataset.cat, cats = data.settings.cats;
+      if (!c) cats = [];
+      else if (cats.indexOf(c) !== -1) cats = cats.filter(function (x) { return x !== c; });
+      else cats = cats.concat([c]);
+      data.settings.cats = cats; cleanCats(); save(); renderSettings();
+    });
+  });
+
+  // ---------- settings ----------
+  function renderSettings() {
+    renderCats();
+    all('[data-setting="mode"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === data.settings.mode));
+    });
+    all('[data-setting="length"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.len === data.settings.length));
+    });
+  }
+  all('[data-setting="length"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.length = +b.dataset.len; save(); renderSettings();
+    });
+  });
+  all('[data-setting="mode"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.mode = b.dataset.mode; save(); renderSettings();
+    });
+  });
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  // Keeps each word as {ko, pron, rom, syl, en, pl, cat}; skips rows with an empty
+  // Korean or Romanisation cell and repeated Korean values. syl is the
+  // Romanisation (syllables) value shown to the user, or rom when that cell is empty.
+  function toWords(rows) {
+    var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
+    function col(name) { return head.indexOf(name); }
+    var iK = col('korean'), iP = col('pronunciation'), iR = col('romanisation'),
+        iS = col('romanisation (syllables)'), iE = col('english'), iL = col('polish'), iC = col('category');
+    if (iK < 0 || iR < 0) throw new Error('words.csv needs the columns Korean and Romanisation.');
+    function cell(r, i) { return i >= 0 ? (r[i] || '').trim() : ''; }
+    var seen = {}, out = [];
+    rows.slice(1).forEach(function (r) {
+      var ko = cell(r, iK), rom = cell(r, iR);
+      if (!ko || !rom || seen[ko]) return;
+      seen[ko] = 1;
+      out.push({ ko: ko, pron: cell(r, iP), rom: rom, syl: cell(r, iS) || rom, en: cell(r, iE), pl: cell(r, iL), cat: cell(r, iC) });
+    });
+    return out;
+  }
+
+  // ---------- ordering ----------
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // Returns the words in settings.cats (all words when cats is empty) in the order of settings.mode.
+  // random: shuffled. least: fewest shown first, ties shuffled. failed: words with at least one
+  // failure (partial plus wrong) first, highest failure share first, then the rest by fewest shown.
+  function orderWords(list, settings, stats) {
+    function st(w) { var s = stats[w.ko] || {}; return { shown: s.shown || 0, fails: (s.partial || 0) + (s.wrong || 0) }; }
+    var cats = settings.cats || [];
+    var pool = shuffle(cats.length ? list.filter(function (w) { return cats.indexOf(w.cat) !== -1; }) : list);
+    function byShown(a, b) { return st(a).shown - st(b).shown; }
+    if (settings.mode === 'least') return pool.sort(byShown);
+    if (settings.mode === 'failed') {
+      var failed = pool.filter(function (w) { return st(w).fails > 0; });
+      var rest = pool.filter(function (w) { return st(w).fails === 0; });
+      function share(x) { return x.fails / Math.max(x.shown, x.fails, 1); }
+      failed.sort(function (a, b) { return share(st(b)) - share(st(a)); });
+      return failed.concat(rest.sort(byShown));
+    }
+    return pool;
+  }
+  window.orderWords = orderWords;
+
+  // ---------- learn ----------
+  // The deck is every word in the current filter, in the chosen order (no count limit).
+  var deck = [], pos = 0;
+  function showCard() {
+    var w = deck[pos];
+    $('learnCounter').textContent = (pos + 1) + ' / ' + deck.length;
+    all('#learnCard [data-field]').forEach(function (el) { el.textContent = w[el.dataset.field]; });
+    // The romanisation is split into one element per word, so a line only breaks between words.
+    var rom = document.querySelector('#learnBack .rom');
+    rom.textContent = '';
+    w.syl.split(' ').forEach(function (part, i) {
+      if (i) rom.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = part; rom.appendChild(s);
+    });
+    $('learnFront').hidden = false;
+    $('learnBack').hidden = true;
+    $('learnPrev').disabled = pos === 0;
+    $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
+  }
+  $('learnPrev').addEventListener('click', function () {
+    if (pos > 0) { pos--; showCard(); }
+  });
+  function endDeck() {
+    $('learnDeck').hidden = true;
+    $('learnSetup').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  // Next moves one card; on the last card it is Done and returns to the settings view.
+  $('learnNext').addEventListener('click', function () {
+    if (pos < deck.length - 1) { pos++; showCard(); return; }
+    endDeck();
+  });
+  // End leaves the deck at any card and returns to the settings view, as Done does.
+  $('learnEnd').addEventListener('click', endDeck);
+  // Tapping the card switches between the front and the back (romanisation by syllables).
+  $('learnCard').addEventListener('click', function () {
+    var back = $('learnFront').hidden;
+    $('learnFront').hidden = !back;
+    $('learnBack').hidden = back;
+  });
+  $('learnStart').addEventListener('click', function () {
+    deck = orderWords(words, data.settings, data.stats);
+    if (!deck.length) return;
+    pos = 0;
+    $('learnSetup').hidden = true;
+    $('learnDeck').hidden = false;
+    showCard();
+  });
+
+  // ---------- quiz ----------
+  // The question list is the first settings.length words of the ordered filter (fewer if the filter has fewer).
+  var questions = [], qpos = 0;
+  // Per question: result = null until answered, then 'correct' or 'wrong' (one try).
+  // The result is also set as data-result on #quizRun. pending is the timer that moves on
+  // after the short Correct/Wrong pause (null when no move is waiting).
+  var result = null, pending = null;
+  // For the session result: the settings this quiz used, each final {word, result, typed} in order
+  // (typed is the raw text as typed), and whether the session has been saved (so it is saved only once).
+  var quizSettings = null, answers = [], finished = false;
+  function showQuestion() {
+    $('quizCounter').textContent = (qpos + 1) + ' / ' + questions.length;
+    var bar = $('quizBar');
+    bar.setAttribute('aria-valuenow', String(qpos + 1));
+    bar.setAttribute('aria-valuemax', String(questions.length));
+    bar.firstElementChild.style.width = ((qpos + 1) / questions.length * 100) + '%';
+    $('quizWord').textContent = questions[qpos].ko;
+    $('quizAnswer').value = '';
+    result = null;
+    $('quizRun').removeAttribute('data-result');
+    $('quizAnswer').readOnly = false;
+    $('quizNext').disabled = false;
+    $('quizFeedback').hidden = true;
+  }
+  var LABELS = { correct: 'Correct', wrong: 'Wrong' };
+  // After the answer: lock the answer box and Next, then show Correct or Wrong in colour with
+  // the romanisation by syllables (one element per word, as in Learn). No English or Polish.
+  function showFeedback() {
+    var w = questions[qpos], rv = $('quizFeedback');
+    $('quizAnswer').readOnly = true;
+    $('quizNext').disabled = true;
+    rv.setAttribute('data-result', result);
+    rv.querySelector('[data-field="label"]').textContent = LABELS[result];
+    var rom = rv.querySelector('[data-field="syl"]');
+    rom.textContent = '';
+    w.syl.split(' ').forEach(function (part, i) {
+      if (i) rom.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = part; rom.appendChild(s);
+    });
+    rv.hidden = false;
+  }
+  // Per-word stats, keyed by the Korean text: shown, correct, wrong (counts) and last
+  // (ISO date-time). Fields missing from an older entry start at 0. No partial field is
+  // written; an older entry that has one keeps it as stored. Saved at once.
+  function recordResult(ko, res) {
+    var s = isObject(data.stats[ko]) ? data.stats[ko] : {};
+    ['shown', 'correct', 'wrong'].forEach(function (k) { s[k] = +s[k] || 0; });
+    s.shown++;
+    s[res]++;
+    s.last = new Date().toISOString();
+    data.stats[ko] = s;
+    save();
+  }
+  // End of the quiz: save one session (word stats were already saved per question by
+  // recordResult) and show the result view in place of the question view. Runs once per quiz.
+  function finishQuiz() {
+    if (finished || !questions.length) return;
+    finished = true;
+    var n = { correct: 0, wrong: 0 };
+    answers.forEach(function (a) { n[a.result]++; });
+    var total = answers.length;
+    data.sessions.push({ date: new Date().toISOString(), length: total, mode: quizSettings.mode,
+      cats: quizSettings.cats.slice(), correct: n.correct, wrong: n.wrong });
+    save();
+    $('quizMeta').textContent = 'Quiz saved · ' + total + ' questions · ' + MODE_NAMES[quizSettings.mode];
+    $('quizScore').textContent = n.correct + ' / ' + total;
+    $('quizPct').textContent = Math.round(100 * n.correct / total) + '%';
+    // Wrong answers, in the order asked: Korean, romanisation by syllables (one element per
+    // word, as in Learn) and exactly what was typed. All values are set as text.
+    var list = $('quizMissed');
+    list.textContent = '';
+    answers.forEach(function (a) {
+      if (a.result === 'correct') return;
+      var row = document.createElement('div'); row.className = 'row';
+      var ko = document.createElement('span'); ko.className = 'ko'; ko.lang = 'ko'; ko.textContent = a.word.ko;
+      var rom = document.createElement('span'); rom.className = 'r';
+      a.word.syl.split(' ').forEach(function (part, i) {
+        if (i) rom.appendChild(document.createTextNode(' '));
+        var s = document.createElement('span'); s.className = 'w'; s.textContent = part; rom.appendChild(s);
+      });
+      var typed = document.createElement('span'); typed.className = 'p'; typed.textContent = 'you typed ' + a.typed;
+      row.appendChild(ko); row.appendChild(rom); row.appendChild(typed); list.appendChild(row);
+    });
+    if (!list.children.length) {
+      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Nothing missed.';
+      list.appendChild(empty);
+    }
+    $('quizRun').hidden = true;
+    $('quizResult').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  window.finishQuiz = finishQuiz;
+  // Tiles on the Quiz start view, as in Hangul Quiz: counted over the words in words.csv only,
+  // so stats kept for words no longer in the list do not count. Partial, if stored, is ignored.
+  function renderTiles() {
+    var shown = 0, correct = 0, untested = 0;
+    words.forEach(function (w) {
+      var s = isObject(data.stats[w.ko]) ? data.stats[w.ko] : {};
+      var n = +s.shown || 0;
+      shown += n; correct += +s.correct || 0;
+      if (!n) untested++;
+    });
+    $('tSessions').textContent = data.sessions.length;
+    $('tAccuracy').textContent = shown ? Math.round(100 * correct / shown) + '%' : '–';
+    $('tUntested').textContent = untested;
+  }
+  // New quiz starts again at once with the current settings, as in Hangul Quiz.
+  $('quizAgain').addEventListener('click', function () { startQuiz(data.settings); });
+  // Back returns to the Quiz start view with the settings.
+  $('quizBack').addEventListener('click', function () {
+    $('quizResult').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  });
+  // After the pause: the next question, or finishQuiz after the last one.
+  function moveOn() {
+    pending = null;
+    if (!result || !questions.length) return;
+    if (qpos < questions.length - 1) { qpos++; showQuestion(); return; }
+    window.finishQuiz();
+  }
+  function stopPending() { if (pending !== null) { clearTimeout(pending); pending = null; } }
+  // Characters ignored by the answer check and the empty-answer guard: every whitespace
+  // character, the ASCII hyphen, and dash characters a phone keyboard may insert instead
+  // of a hyphen (U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D).
+  var IGNORED_CHARS = /[\s\-\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]/g;
+  // Answer check: lower-case both sides, remove every space, hyphen and other whitespace
+  // character, then compare for equality. rom is the stored official romanisation.
+  function isRightAnswer(typed, rom) {
+    function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(IGNORED_CHARS, ''); }
+    return norm(typed) === norm(rom);
+  }
+  window.isRightAnswer = isRightAnswer;
+  // Answer check for the current question. Called only with a non-empty answer.
+  // One try: right = correct, anything else = wrong. Correct or Wrong shows for 700 ms
+  // when right and 1600 ms when wrong (as in Hangul Quiz), then the quiz moves on by itself.
+  // Once answered, further presses on this question change nothing.
+  function checkAnswer(typed) {
+    if (result || !questions.length) return;
+    result = isRightAnswer(typed, questions[qpos].rom) ? 'correct' : 'wrong';
+    $('quizRun').setAttribute('data-result', result);
+    recordResult(questions[qpos].ko, result);
+    answers.push({ word: questions[qpos], result: result, typed: typed });
+    showFeedback();
+    stopPending();
+    pending = setTimeout(moveOn, result === 'correct' ? 700 : 1600);
+  }
+  // Next button and Enter (Return on the phone keyboard) both submit the form.
+  // An answer that is empty once spaces, hyphens and other whitespace are removed does nothing.
+  $('quizForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var typed = $('quizAnswer').value;
+    if (!typed.replace(IGNORED_CHARS, '')) return;
+    checkAnswer(typed);
+  });
+  // Start a quiz with the given settings. They are copied, so the session records the
+  // settings this quiz used even if the shared settings change meanwhile.
+  function startQuiz(settings) {
+    var used = { length: settings.length, mode: settings.mode, cats: settings.cats.slice() };
+    var list = orderWords(words, used, data.stats).slice(0, used.length);
+    if (!list.length) return;
+    questions = list; quizSettings = used; answers = []; finished = false;
+    qpos = 0;
+    $('quizSetup').hidden = true;
+    $('quizResult').hidden = true;
+    $('quizRun').hidden = false;
+    showQuestion();
+    window.scrollTo(0, 0);
+  }
+  $('quizStart').addEventListener('click', function () { startQuiz(data.settings); });
+  // Quit asks first. Yes returns to the start view without saving a session (word stats were
+  // already saved per answer by recordResult); clearing questions makes finishQuiz a no-op.
+  // Yes during the Correct/Wrong pause also cancels the pending move, so nothing advances or
+  // is saved afterwards. Cancel changes nothing: the question, the typed text and any pending
+  // move stay as they were.
+  $('quizQuit').addEventListener('click', function () {
+    if (!window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) return;
+    stopPending();
+    questions = []; answers = []; result = null;
+    $('quizRun').hidden = true;
+    $('quizResult').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  });
+
+  // ---------- statistics ----------
+  // Per-phrase table, as Hangul Quiz's renderStats: one row per word in words.csv. Tested words
+  // first, lowest correct/shown first, ties by more wrong first; then never-tested words.
+  // Right is correct only (partial, if stored, is ignored); below 75% gets the low class.
+  // A damaged or missing stats entry counts as never tested. All values are escaped.
+  function wordStats(ko) {
+    var s = isObject(data.stats[ko]) ? data.stats[ko] : {};
+    return { shown: +s.shown || 0, correct: +s.correct || 0, wrong: +s.wrong || 0 };
+  }
+  function renderStats() {
+    var tested = words.filter(function (w) { return wordStats(w.ko).shown; });
+    var untested = words.filter(function (w) { return !wordStats(w.ko).shown; });
+    tested.sort(function (a, b) {
+      var A = wordStats(a.ko), B = wordStats(b.ko);
+      return (A.correct / A.shown) - (B.correct / B.shown) || B.wrong - A.wrong;
+    });
+    var html = '<div class="trow thead"><span>Phrase</span><span class="num">Tested</span><span class="num">Right</span></div>';
+    tested.concat(untested).forEach(function (w) {
+      var s = wordStats(w.ko), pct = s.shown ? Math.round(100 * s.correct / s.shown) : null;
+      html += '<div class="trow"><div class="ph"><span class="ko" lang="ko">' + esc(w.ko) + '</span><span class="r">' + romWords(w.syl) + '</span></div><span class="num">' + s.shown + '</span><span class="num' + (pct !== null && pct < 75 ? ' low' : '') + '">' + (pct === null ? '–' : pct + '%') + '</span></div>';
+    });
+    $('sTable').innerHTML = html;
+    renderPast();
+  }
+  // Past quizzes, newest first (sessions are stored oldest first). Entries that are not objects
+  // are skipped; a missing or non-number count shows 0, a percentage that cannot be worked out
+  // shows '–', and a date that cannot be read shows its raw text. All values are set as text.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function count(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sessionDate(v) {
+    if (v == null) return '–';
+    // Only ISO dates (what finishQuiz stores) are read; browsers guess at other text.
+    var d = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) ? new Date(v) : null;
+    if (!d || isNaN(d.getTime())) return String(v);
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function renderPast() {
+    var list = $('sPast');
+    list.textContent = '';
+    var shown = data.sessions.filter(isObject).reverse();
+    if (!shown.length) {
+      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No quizzes yet.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (s) {
+      var len = count(s.length), c = count(s.correct), w = count(s.wrong);
+      var row = document.createElement('div'); row.className = 'row';
+      var date = document.createElement('span'); date.className = 'd'; date.textContent = sessionDate(s.date);
+      var line = document.createElement('span'); line.className = 'note';
+      line.textContent = len + ' questions · correct ' + c + ' · wrong ' + w + ' · ' + (len > 0 ? Math.round(100 * c / len) + '%' : '–');
+      row.appendChild(date); row.appendChild(line);
+      list.appendChild(row);
+    });
+  }
+  $('statsBtn').addEventListener('click', function () {
+    renderStats();
+    $('quizSetup').hidden = true;
+    $('quizStats').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  // ---------- backup ----------
+  function msg(t) { $('backupMsg').textContent = t; $('backupMsg').hidden = !t; }
+  // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
+  // Reads data only; nothing is saved.
+  $('exportBtn').addEventListener('click', function () {
+    var day = new Date().toISOString().slice(0, 10);
+    var name = 'hangul-reading-backup-' + day + '.json';
+    var json = JSON.stringify({ app: 'hangul-reading', version: 1, exported: new Date().toISOString(), data: data }, null, 1);
+    var file;
+    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Hangul Reading backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    msg('Backup downloaded as ' + name + '.');
+  });
+  // Import as in Hangul Quiz: the input is cleared first so the same file can be picked again.
+  $('importBtn').addEventListener('click', function () { $('importFile').value = ''; $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var j = null;
+      try { j = JSON.parse(r.result); } catch (e) {}
+      var d = isObject(j) && j.app === 'hangul-reading' ? j.data : null;
+      if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) { msg('That file is not a Hangul Reading backup.'); return; }
+      if (!window.confirm('Replace your current statistics with this backup? This cannot be undone.')) return;
+      data = clean(d, data.settings);
+      if (words.length) cleanCats();
+      save(); renderSettings(); renderStats(); renderTiles();
+      msg('Backup imported: ' + data.sessions.length + ' sessions.');
+    };
+    r.readAsText(f);
+  });
+  // Back returns to the Quiz start view and redraws the tiles.
+  $('statsBack').addEventListener('click', function () {
+    $('quizStats').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  });
+
+  // ---------- rules ----------
+  // One card per rule: title, explanation, each example (Korean, pronunciation in brackets
+  // as stored, romanisation by syllables), then a Source link.
+  // Each romanised word is its own element, so a line only breaks between words.
+  function romWords(text) {
+    return String(text || '').split(' ').map(function (part) {
+      return '<span class="w">' + esc(part) + '</span>';
+    }).join(' ');
+  }
+  // Escapes text, then marks each run of Hangul as Korean.
+  function markKorean(text) {
+    return esc(text).replace(/[ᄀ-ᇿ㄰-㆏가-힣]+/g, function (run) {
+      return '<span class="ko" lang="ko">' + run + '</span>';
+    });
+  }
+  function renderRules() {
+    $('rulesList').innerHTML = rules.map(function (r) {
+      var ex = (r.examples || []).map(function (e) {
+        return '<div class="ex">' +
+          '<span class="ex-ko ko" lang="ko">' + esc(e.korean) + '</span>' +
+          '<span class="ex-pron ko" lang="ko">' + esc(e.pronunciation) + '</span>' +
+          '<span class="ex-rom">' + romWords(e.syllables) + '</span>' +
+          '</div>';
+      }).join('');
+      return '<article class="card rule">' +
+        '<h2 class="rule-title">' + markKorean(r.title) + '</h2>' +
+        '<p class="rule-text">' + markKorean(r.explanation) + '</p>' + ex +
+        '<a class="rule-source" href="' + esc(r.source) + '" target="_blank" rel="noopener">Source</a>' +
+        '</article>';
+    }).join('');
+  }
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    TABS.forEach(function (t) {
+      $(t).hidden = t !== name;
+      document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', String(t === name));
+    });
+    if (name === 'quiz') renderTiles();
+    window.scrollTo(0, 0);
+  }
+  document.querySelector('.tabbar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    showTab(b.dataset.tab);
+  });
+
+  // ---------- boot ----------
+  save();
+  renderSettings();
+  showTab('quiz');
+  fetch('words.csv').then(function (r) {
+    if (!r.ok) throw new Error('Could not load words.csv (' + r.status + ').');
+    return r.text();
+  }).then(function (t) {
+    words = toWords(parseCSV(t));
+    $('countLine').textContent = words.length + ' words';
+    var before = data.settings.cats.join('\n');
+    cleanCats();
+    if (data.settings.cats.join('\n') !== before) save();
+    renderSettings();
+    $('learnStart').disabled = !words.length;
+    $('quizStart').disabled = !words.length;
+    renderTiles();
+  }).catch(function (e) {
+    $('countLine').textContent = '';
+    $('loadError').textContent = e.message || 'Could not load words.csv.';
+    $('loadError').hidden = false;
+  });
+  fetch('rules.json').then(function (r) {
+    if (!r.ok) throw new Error('Could not load rules.json (' + r.status + ').');
+    return r.json();
+  }).then(function (j) {
+    if (!Array.isArray(j)) throw new Error('rules.json is not a list of rules.');
+    rules = j;
+    renderRules();
+    $('rulesInfo').hidden = true;
+  }).catch(function (e) {
+    $('rulesInfo').hidden = true;
+    $('rulesError').textContent = e.message || 'Could not load rules.json.';
+    $('rulesError').hidden = false;
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
