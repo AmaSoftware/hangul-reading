@@ -1,7 +1,20 @@
 [
   {
     "title": "ㅇ is silent at the start of a syllable",
-    "explanation": "At the start of a syllable ㅇ has no sound, so the syllable is read from its vowel: 이 is said i. At the end of a syllable ㅇ is said ng, as in 중앙, written Jung-ang.",
+    "points": [
+      {
+        "text": "ㅇ at the start of a syllable - has no sound.",
+        "examples": [
+          "이 is read as i."
+        ]
+      },
+      {
+        "text": "ㅇ at the end of a syllable - is said ng.",
+        "examples": [
+          "중앙 is Jung-ang."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "이 버스 시청에 가요?",
@@ -20,7 +33,26 @@
   },
   {
     "title": "G, D, B or K, T, P depending on position",
-    "explanation": "ㄱ, ㄷ and ㅂ are written g, d and b before a vowel, and k, t and p before another consonant or at the end of a word. In those same places a final ㅅ, ㅆ, ㅈ, ㅊ or ㅌ is also said as ㄷ and written t, unless the sound changes (see rule 4).",
+    "points": [
+      {
+        "text": "ㄱ, ㄷ and ㅂ before a vowel - are written g, d and b.",
+        "examples": [
+          "약국이 is yakgugi (the second ㄱ)."
+        ]
+      },
+      {
+        "text": "ㄱ, ㄷ and ㅂ before a consonant or at the end of a word - are written k, t and p.",
+        "examples": [
+          "약국이 is yakgugi (the first ㄱ)."
+        ]
+      },
+      {
+        "text": "ㅅ, ㅆ, ㅈ, ㅊ or ㅌ at the end of a syllable, before a consonant or at the end of a word - are said like ㄷ and written t, unless the sound changes (see rule 4).",
+        "examples": [
+          "몇 시 is myeot si."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "약국이 어디예요?",
@@ -39,7 +71,26 @@
   },
   {
     "title": "R or L depending on position",
-    "explanation": "ㄹ is written r before a vowel and l before a consonant or at the end of a word. A double ㄹㄹ is written ll.",
+    "points": [
+      {
+        "text": "ㄹ before a vowel - is written r.",
+        "examples": [
+          "길을 is gireul."
+        ]
+      },
+      {
+        "text": "ㄹ before a consonant or at the end of a word - is written l.",
+        "examples": [
+          "경찰 is gyeongchal."
+        ]
+      },
+      {
+        "text": "ㄹㄹ - is written ll.",
+        "examples": [
+          "불러 is bulleo."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "길을 잃었어요.",
@@ -58,7 +109,26 @@
   },
   {
     "title": "Sounds blend with their neighbours",
-    "explanation": "When two consonants meet, one of them changes to sound more like the other (assimilation, meaning the sounds become alike). The romanisation spells what you hear, so ㄱ before ㄴ or ㅁ is written ng, ㅂ before ㄴ is written m and ㄴ before ㄹ is written l.",
+    "points": [
+      {
+        "text": "ㄱ before ㄴ or ㅁ - is said and written ng.",
+        "examples": [
+          "한국말을 is hangungmareul."
+        ]
+      },
+      {
+        "text": "ㅂ before ㄴ - is said and written m.",
+        "examples": [
+          "감사합니다 is gamsahamnida."
+        ]
+      },
+      {
+        "text": "ㄴ before ㄹ - is said and written l.",
+        "examples": [
+          "신라 is said 실라, written Silla (official example)."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "감사합니다.",
@@ -77,7 +147,15 @@
   },
   {
     "title": "An extra sound slips in",
-    "explanation": "Where two parts of a word meet, an extra n or l sound is sometimes added, so 학여울 is said 항녀울 (the ㄱ then also becomes ng, see rule 4). The romanisation writes that added sound.",
+    "points": [
+      {
+        "text": "Where two parts of a word meet - an extra n or l sound is sometimes added, and it is written.",
+        "examples": [
+          "학여울 is said 항녀울, written Hangnyeoul (the ㄱ also becomes ng, see rule 4).",
+          "지하철역이 is jihacheollyeogi."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "지하철역이 어디예요?",
@@ -96,7 +174,20 @@
   },
   {
     "title": "D and T turn into J and CH before \"i\"",
-    "explanation": "A final ㄷ or ㅌ followed by 이 is said as ㅈ or ㅊ instead. The romanisation follows the sound, so 같이 is written gachi.",
+    "points": [
+      {
+        "text": "ㄷ at the end of a syllable, followed by 이 - is said ㅈ, written j.",
+        "examples": [
+          "해돋이 is haedoji."
+        ]
+      },
+      {
+        "text": "ㅌ at the end of a syllable, followed by 이 - is said ㅊ, written ch.",
+        "examples": [
+          "같이 is gachi."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "이혼하고 지금은 파트너와 같이 살아요.",
@@ -115,7 +206,20 @@
   },
   {
     "title": "ㅎ adds a puff of air",
-    "explanation": "When ㄱ, ㄷ, ㅂ or ㅈ sits next to ㅎ, the two merge into one breathy sound, written k, t, p or ch. In nouns where ㅎ comes after ㄱ, ㄷ or ㅂ the h is still written, as in 묵호 Mukho (official example).",
+    "points": [
+      {
+        "text": "ㄱ, ㄷ, ㅂ or ㅈ next to ㅎ - merge into one breathy sound, written k, t, p or ch.",
+        "examples": [
+          "시작해요 is sijakaeyo."
+        ]
+      },
+      {
+        "text": "ㅎ after ㄱ, ㄷ or ㅂ in a noun - the h is still written.",
+        "examples": [
+          "묵호 is Mukho (official example)."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "몇 시에 시작해요?",
@@ -134,7 +238,14 @@
   },
   {
     "title": "Tense sounds are not shown",
-    "explanation": "Some consonants are said tighter and harder than they are written, for example ㄷ said as ㄸ. The romanisation ignores this and keeps the plain letter.",
+    "points": [
+      {
+        "text": "A consonant said tighter and harder than written, for example ㄷ said as ㄸ - keeps its plain letter.",
+        "examples": [
+          "절대 is said 절때, written jeoldae."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "절대",
@@ -153,7 +264,14 @@
   },
   {
     "title": "A final consonant moves to the next vowel",
-    "explanation": "When a syllable ends in a consonant and the next syllable starts with a vowel, that consonant is read as the start of the next syllable. It then takes its start-of-syllable spelling (ㄱ is g, ㄹ is r, ㅅ is s, not k, l or t), so 화장실이 reads hwajangsiri.",
+    "points": [
+      {
+        "text": "A consonant at the end of a syllable, followed by a vowel - moves to the next syllable and takes its start-of-syllable letter: ㄱ is g, ㄹ is r, ㅅ is s (not k, l or t).",
+        "examples": [
+          "화장실이 is hwajangsiri."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "화장실이 어디예요?",
@@ -172,7 +290,14 @@
   },
   {
     "title": "ㅎ goes silent before a vowel",
-    "explanation": "A final ㅎ, including the ㅎ in ㄶ and ㅀ, is not said when the next syllable starts with a vowel. So 좋아요 is said 조아요 and written joayo.",
+    "points": [
+      {
+        "text": "ㅎ at the end of a syllable (also in ㄶ and ㅀ), followed by a vowel - is not said and not written.",
+        "examples": [
+          "좋아요 is said 조아요, written joayo."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "몸이 좀 안 좋아요.",
@@ -191,7 +316,14 @@
   },
   {
     "title": "ㅢ is always written ui",
-    "explanation": "After a consonant, as in 희, ㅢ is said as a plain i, so 저희 is said 저히. The romanisation still writes ui.",
+    "points": [
+      {
+        "text": "ㅢ after a consonant - is said as a plain i, but still written ui.",
+        "examples": [
+          "저희 is said 저히, written jeohui."
+        ]
+      }
+    ],
     "examples": [
       {
         "korean": "저희 부모님은 의사셨는데 지금은 은퇴하셨어요.",
