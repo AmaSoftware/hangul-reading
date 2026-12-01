@@ -1,5 +1,62 @@
 [
   {
+    "title": "ㅇ is silent at the start of a syllable",
+    "explanation": "At the start of a syllable ㅇ has no sound, so the syllable is read from its vowel: 이 is said i. At the end of a syllable ㅇ is said ng, as in 중앙, written Jung-ang.",
+    "examples": [
+      {
+        "korean": "이 버스 시청에 가요?",
+        "pronunciation": "[이 버스 시청에 가요]",
+        "romanisation": "i beoseu sicheonge gayo",
+        "syllables": "i beo-seu si-cheong-e ga-yo"
+      },
+      {
+        "korean": "안녕하세요?",
+        "pronunciation": "[안녕하세요]",
+        "romanisation": "annyeonghaseyo",
+        "syllables": "an-nyeong-ha-se-yo"
+      }
+    ],
+    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+  },
+  {
+    "title": "G, D, B or K, T, P depending on position",
+    "explanation": "ㄱ, ㄷ and ㅂ are written g, d and b before a vowel, and k, t and p before another consonant or at the end of a word. In those same places a final ㅅ, ㅆ, ㅈ, ㅊ or ㅌ is also said as ㄷ and written t, unless the sound changes (see rule 4).",
+    "examples": [
+      {
+        "korean": "약국이 어디예요?",
+        "pronunciation": "[약꾸기 어디예요]",
+        "romanisation": "yakgugi eodiyeyo",
+        "syllables": "yak-gu-gi eo-di-ye-yo"
+      },
+      {
+        "korean": "지금 몇 시예요?",
+        "pronunciation": "[지금 멷 시예요]",
+        "romanisation": "jigeum myeot siyeyo",
+        "syllables": "ji-geum myeot si-ye-yo"
+      }
+    ],
+    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+  },
+  {
+    "title": "R or L depending on position",
+    "explanation": "ㄹ is written r before a vowel and l before a consonant or at the end of a word. A double ㄹㄹ is written ll.",
+    "examples": [
+      {
+        "korean": "길을 잃었어요.",
+        "pronunciation": "[기를 이러써요]",
+        "romanisation": "gireul ireosseoyo",
+        "syllables": "gi-reul i-reo-sseo-yo"
+      },
+      {
+        "korean": "경찰 불러 주세요.",
+        "pronunciation": "[경찰 불러 주세요]",
+        "romanisation": "gyeongchal bulleo juseyo",
+        "syllables": "gyeong-chal bul-leo ju-se-yo"
+      }
+    ],
+    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+  },
+  {
     "title": "Sounds blend with their neighbours",
     "explanation": "When two consonants meet, one of them changes to sound more like the other (assimilation, meaning the sounds become alike). The romanisation spells what you hear, so ㄱ before ㄴ or ㅁ is written ng, ㅂ before ㄴ is written m and ㄴ before ㄹ is written l.",
     "examples": [
@@ -20,7 +77,7 @@
   },
   {
     "title": "An extra sound slips in",
-    "explanation": "Where two parts of a word meet, an extra n or l sound is sometimes added, so 학여울 is said 항녀울 (the ㄱ then also becomes ng, see rule 1). The romanisation writes that added sound.",
+    "explanation": "Where two parts of a word meet, an extra n or l sound is sometimes added, so 학여울 is said 항녀울 (the ㄱ then also becomes ng, see rule 4). The romanisation writes that added sound.",
     "examples": [
       {
         "korean": "지하철역이 어디예요?",
@@ -90,44 +147,6 @@
         "pronunciation": "[잘 부탁뜨림니다]",
         "romanisation": "jal butakdeurimnida",
         "syllables": "jal bu-tak-deu-rim-ni-da"
-      }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
-  },
-  {
-    "title": "G, D, B or K, T, P depending on position",
-    "explanation": "ㄱ, ㄷ and ㅂ are written g, d and b before a vowel, and k, t and p before another consonant or at the end of a word. In those same places a final ㅅ, ㅆ, ㅈ, ㅊ or ㅌ is also said as ㄷ and written t, unless the sound changes (see rule 1).",
-    "examples": [
-      {
-        "korean": "약국이 어디예요?",
-        "pronunciation": "[약꾸기 어디예요]",
-        "romanisation": "yakgugi eodiyeyo",
-        "syllables": "yak-gu-gi eo-di-ye-yo"
-      },
-      {
-        "korean": "지금 몇 시예요?",
-        "pronunciation": "[지금 멷 시예요]",
-        "romanisation": "jigeum myeot siyeyo",
-        "syllables": "ji-geum myeot si-ye-yo"
-      }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
-  },
-  {
-    "title": "R or L depending on position",
-    "explanation": "ㄹ is written r before a vowel and l before a consonant or at the end of a word. A double ㄹㄹ is written ll.",
-    "examples": [
-      {
-        "korean": "길을 잃었어요.",
-        "pronunciation": "[기를 이러써요]",
-        "romanisation": "gireul ireosseoyo",
-        "syllables": "gi-reul i-reo-sseo-yo"
-      },
-      {
-        "korean": "경찰 불러 주세요.",
-        "pronunciation": "[경찰 불러 주세요]",
-        "romanisation": "gyeongchal bulleo juseyo",
-        "syllables": "gyeong-chal bul-leo ju-se-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"

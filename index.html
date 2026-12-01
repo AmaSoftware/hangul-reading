@@ -810,7 +810,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     });
   }
   function renderRules() {
-    $('rulesList').innerHTML = rules.map(function (r) {
+    $('rulesList').innerHTML = rules.map(function (r, i) {
       var ex = (r.examples || []).map(function (e) {
         return '<div class="ex">' +
           '<span class="ex-ko ko" lang="ko">' + esc(e.korean) + '</span>' +
@@ -819,7 +819,7 @@ h2{margin:0;font-size:28px;font-weight:700}
           '</div>';
       }).join('');
       return '<article class="card rule">' +
-        '<h2 class="rule-title">' + markKorean(r.title) + '</h2>' +
+        '<h2 class="rule-title">' + (i + 1) + '. ' + markKorean(r.title) + '</h2>' +
         '<p class="rule-text">' + markKorean(r.explanation) + '</p>' + ex +
         '<a class="rule-source" href="' + esc(r.source) + '" target="_blank" rel="noopener">Source</a>' +
         '</article>';
