@@ -5,28 +5,24 @@
       {
         "text": "ㅇ at the start of a syllable - has no sound.",
         "examples": [
-          "이 is read as i."
+          {
+            "korean": "아이",
+            "pronunciation": "[아이]",
+            "romanisation": "ai",
+            "syllables": "a-i"
+          }
         ]
       },
       {
         "text": "ㅇ at the end of a syllable - is said ng.",
         "examples": [
-          "중앙 is Jung-ang."
+          {
+            "korean": "강",
+            "pronunciation": "[강]",
+            "romanisation": "gang",
+            "syllables": "gang"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "이 버스 시청에 가요?",
-        "pronunciation": "[이 버스 시청에 가요]",
-        "romanisation": "i beoseu sicheonge gayo",
-        "syllables": "i beo-seu si-cheong-e ga-yo"
-      },
-      {
-        "korean": "안녕하세요?",
-        "pronunciation": "[안녕하세요]",
-        "romanisation": "annyeonghaseyo",
-        "syllables": "an-nyeong-ha-se-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -37,34 +33,35 @@
       {
         "text": "ㄱ, ㄷ and ㅂ before a vowel - are written g, d and b.",
         "examples": [
-          "약국이 is yakgugi (the second ㄱ)."
+          {
+            "korean": "바다",
+            "pronunciation": "[바다]",
+            "romanisation": "bada",
+            "syllables": "ba-da"
+          }
         ]
       },
       {
         "text": "ㄱ, ㄷ and ㅂ before a consonant or at the end of a word - are written k, t and p.",
         "examples": [
-          "약국이 is yakgugi (the first ㄱ)."
+          {
+            "korean": "밥",
+            "pronunciation": "[밥]",
+            "romanisation": "bap",
+            "syllables": "bap"
+          }
         ]
       },
       {
         "text": "ㅅ, ㅆ, ㅈ, ㅊ or ㅌ at the end of a syllable, before a consonant or at the end of a word - are said like ㄷ and written t, unless the sound changes (see rule 4).",
         "examples": [
-          "몇 시 is myeot si."
+          {
+            "korean": "옷",
+            "pronunciation": "[옫]",
+            "romanisation": "ot",
+            "syllables": "ot"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "약국이 어디예요?",
-        "pronunciation": "[약꾸기 어디예요]",
-        "romanisation": "yakgugi eodiyeyo",
-        "syllables": "yak-gu-gi eo-di-ye-yo"
-      },
-      {
-        "korean": "지금 몇 시예요?",
-        "pronunciation": "[지금 멷 시예요]",
-        "romanisation": "jigeum myeot siyeyo",
-        "syllables": "ji-geum myeot si-ye-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -75,34 +72,35 @@
       {
         "text": "ㄹ before a vowel - is written r.",
         "examples": [
-          "길을 is gireul."
+          {
+            "korean": "머리",
+            "pronunciation": "[머리]",
+            "romanisation": "meori",
+            "syllables": "meo-ri"
+          }
         ]
       },
       {
         "text": "ㄹ before a consonant or at the end of a word - is written l.",
         "examples": [
-          "경찰 is gyeongchal."
+          {
+            "korean": "말",
+            "pronunciation": "[말]",
+            "romanisation": "mal",
+            "syllables": "mal"
+          }
         ]
       },
       {
         "text": "ㄹㄹ - is written ll.",
         "examples": [
-          "불러 is bulleo."
+          {
+            "korean": "빨래",
+            "pronunciation": "[빨래]",
+            "romanisation": "ppallae",
+            "syllables": "ppal-lae"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "길을 잃었어요.",
-        "pronunciation": "[기를 이러써요]",
-        "romanisation": "gireul ireosseoyo",
-        "syllables": "gi-reul i-reo-sseo-yo"
-      },
-      {
-        "korean": "경찰 불러 주세요.",
-        "pronunciation": "[경찰 불러 주세요]",
-        "romanisation": "gyeongchal bulleo juseyo",
-        "syllables": "gyeong-chal bul-leo ju-se-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -113,34 +111,35 @@
       {
         "text": "ㄱ before ㄴ or ㅁ - is said and written ng.",
         "examples": [
-          "한국말을 is hangungmareul."
+          {
+            "korean": "국물",
+            "pronunciation": "[궁물]",
+            "romanisation": "gungmul",
+            "syllables": "gung-mul"
+          }
         ]
       },
       {
         "text": "ㅂ before ㄴ - is said and written m.",
         "examples": [
-          "감사합니다 is gamsahamnida."
+          {
+            "korean": "감사합니다",
+            "pronunciation": "[감사함니다]",
+            "romanisation": "gamsahamnida",
+            "syllables": "gam-sa-ham-ni-da"
+          }
         ]
       },
       {
         "text": "ㄴ before ㄹ - is said and written l.",
         "examples": [
-          "신라 is said 실라, written Silla (official example)."
+          {
+            "korean": "연락",
+            "pronunciation": "[열락]",
+            "romanisation": "yeollak",
+            "syllables": "yeol-lak"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "감사합니다.",
-        "pronunciation": "[감사함니다]",
-        "romanisation": "gamsahamnida",
-        "syllables": "gam-sa-ham-ni-da"
-      },
-      {
-        "korean": "한국말을 잘 못해요.",
-        "pronunciation": "[한궁마를 잘 모태요]",
-        "romanisation": "hangungmareul jal motaeyo",
-        "syllables": "han-gung-ma-reul jal mo-tae-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -151,23 +150,13 @@
       {
         "text": "Where two parts of a word meet - an extra n or l sound is sometimes added, and it is written.",
         "examples": [
-          "학여울 is said 항녀울, written Hangnyeoul (the ㄱ also becomes ng, see rule 4).",
-          "지하철역이 is jihacheollyeogi."
+          {
+            "korean": "알약",
+            "pronunciation": "[알략]",
+            "romanisation": "allyak",
+            "syllables": "al-lyak"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "지하철역이 어디예요?",
-        "pronunciation": "[지하철려기 어디예요]",
-        "romanisation": "jihacheollyeogi eodiyeyo",
-        "syllables": "ji-ha-cheol-lyeo-gi eo-di-ye-yo"
-      },
-      {
-        "korean": "학여울",
-        "pronunciation": "[항녀울]",
-        "romanisation": "Hangnyeoul",
-        "syllables": "Hang-nyeo-ul"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -178,28 +167,24 @@
       {
         "text": "ㄷ at the end of a syllable, followed by 이 - is said ㅈ, written j.",
         "examples": [
-          "해돋이 is haedoji."
+          {
+            "korean": "해돋이",
+            "pronunciation": "[해도지]",
+            "romanisation": "haedoji",
+            "syllables": "hae-do-ji"
+          }
         ]
       },
       {
         "text": "ㅌ at the end of a syllable, followed by 이 - is said ㅊ, written ch.",
         "examples": [
-          "같이 is gachi."
+          {
+            "korean": "같이",
+            "pronunciation": "[가치]",
+            "romanisation": "gachi",
+            "syllables": "ga-chi"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "이혼하고 지금은 파트너와 같이 살아요.",
-        "pronunciation": "[이혼하고 지그믄 파트너와 가치 사라요]",
-        "romanisation": "ihonhago jigeumeun pateuneowa gachi sarayo",
-        "syllables": "i-hon-ha-go ji-geu-meun pa-teu-neo-wa ga-chi sa-ra-yo"
-      },
-      {
-        "korean": "해돋이",
-        "pronunciation": "[해도지]",
-        "romanisation": "haedoji",
-        "syllables": "hae-do-ji"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -210,28 +195,24 @@
       {
         "text": "ㄱ, ㄷ, ㅂ or ㅈ next to ㅎ - merge into one breathy sound, written k, t, p or ch.",
         "examples": [
-          "시작해요 is sijakaeyo."
+          {
+            "korean": "좋다",
+            "pronunciation": "[조타]",
+            "romanisation": "jota",
+            "syllables": "jo-ta"
+          }
         ]
       },
       {
         "text": "ㅎ after ㄱ, ㄷ or ㅂ in a noun - the h is still written.",
         "examples": [
-          "묵호 is Mukho (official example)."
+          {
+            "korean": "국화",
+            "pronunciation": "[구콰]",
+            "romanisation": "gukhwa",
+            "syllables": "guk-hwa"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "몇 시에 시작해요?",
-        "pronunciation": "[멷 시에 시자캐요]",
-        "romanisation": "myeot sie sijakaeyo",
-        "syllables": "myeot si-e si-ja-kae-yo"
-      },
-      {
-        "korean": "명동은 어떻게 가나요?",
-        "pronunciation": "[명동은 어떠케 가나요]",
-        "romanisation": "myeongdongeun eotteoke ganayo",
-        "syllables": "myeong-dong-eun eo-tteo-ke ga-na-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -242,22 +223,13 @@
       {
         "text": "A consonant said tighter and harder than written, for example ㄷ said as ㄸ - keeps its plain letter.",
         "examples": [
-          "절대 is said 절때, written jeoldae."
+          {
+            "korean": "학교",
+            "pronunciation": "[학꾜]",
+            "romanisation": "hakgyo",
+            "syllables": "hak-gyo"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "절대",
-        "pronunciation": "[절때]",
-        "romanisation": "jeoldae",
-        "syllables": "jeol-dae"
-      },
-      {
-        "korean": "잘 부탁드립니다.",
-        "pronunciation": "[잘 부탁뜨림니다]",
-        "romanisation": "jal butakdeurimnida",
-        "syllables": "jal bu-tak-deu-rim-ni-da"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -268,22 +240,13 @@
       {
         "text": "A consonant at the end of a syllable, followed by a vowel - moves to the next syllable and takes its start-of-syllable letter: ㄱ is g, ㄹ is r, ㅅ is s (not k, l or t).",
         "examples": [
-          "화장실이 is hwajangsiri."
+          {
+            "korean": "음악",
+            "pronunciation": "[으막]",
+            "romanisation": "eumak",
+            "syllables": "eu-mak"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "화장실이 어디예요?",
-        "pronunciation": "[화장시리 어디예요]",
-        "romanisation": "hwajangsiri eodiyeyo",
-        "syllables": "hwa-jang-si-ri eo-di-ye-yo"
-      },
-      {
-        "korean": "뭐가 맛있어요?",
-        "pronunciation": "[뭐가 마시써요]",
-        "romanisation": "mwoga masisseoyo",
-        "syllables": "mwo-ga ma-si-sseo-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
@@ -294,22 +257,13 @@
       {
         "text": "ㅎ at the end of a syllable (also in ㄶ and ㅀ), followed by a vowel - is not said and not written.",
         "examples": [
-          "좋아요 is said 조아요, written joayo."
+          {
+            "korean": "좋아요",
+            "pronunciation": "[조아요]",
+            "romanisation": "joayo",
+            "syllables": "jo-a-yo"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "몸이 좀 안 좋아요.",
-        "pronunciation": "[모미 좀 안 조아요]",
-        "romanisation": "momi jom an joayo",
-        "syllables": "mo-mi jom an jo-a-yo"
-      },
-      {
-        "korean": "요즘 회사에서 일이 많아요.",
-        "pronunciation": "[요즘 회사에서 이리 마나요]",
-        "romanisation": "yojeum hoesaeseo iri manayo",
-        "syllables": "yo-jeum hoe-sa-e-seo i-ri ma-na-yo"
       }
     ],
     "source": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
@@ -320,16 +274,13 @@
       {
         "text": "ㅢ after a consonant - is said as a plain i, but still written ui.",
         "examples": [
-          "저희 is said 저히, written jeohui."
+          {
+            "korean": "희망",
+            "pronunciation": "[히망]",
+            "romanisation": "huimang",
+            "syllables": "hui-mang"
+          }
         ]
-      }
-    ],
-    "examples": [
-      {
-        "korean": "저희 부모님은 의사셨는데 지금은 은퇴하셨어요.",
-        "pronunciation": "[저히 부모니믄 의사션는데 지그믄 은퇴하셔써요]",
-        "romanisation": "jeohui bumonimeun uisasyeonneunde jigeumeun euntoehasyeosseoyo",
-        "syllables": "jeo-hui bu-mo-ni-meun ui-sa-syeon-neun-de ji-geu-meun eun-toe-ha-syeo-sseo-yo"
       }
     ],
     "source": "https://korean.go.kr/front_eng/roman/roman_01.do"

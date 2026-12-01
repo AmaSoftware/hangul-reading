@@ -69,8 +69,8 @@ h1{margin:0;font-size:28px;font-weight:700}
 .rule-title{margin:0;font-size:19px;font-weight:700;line-height:1.3}
 .rule-points{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
 .rule-points li{font-size:16px;line-height:1.5}
-.point-text,.point-ex{display:block}
-.point-ex{font-size:14px;line-height:1.45;color:var(--muted)}
+.point-text{display:block}
+.rule-points .ex{margin-top:8px}
 .ex{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:var(--ground)}
 .ex-ko{font-size:20px;font-weight:600;line-height:1.35;word-break:keep-all}
 .ex-pron{font-size:15px;color:var(--muted);word-break:keep-all}
@@ -798,8 +798,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   });
 
   // ---------- rules ----------
-  // One card per rule: title, a bullet list of points (each with its example lines), each example (Korean, pronunciation in brackets
-  // as stored, romanisation by syllables), then a Source link.
+  // One card per rule: title, a bullet list of points (each point's text followed by its example blocks), then a Source link.
   // Each romanised word is its own element, so a line only breaks between words.
   function romWords(text) {
     return String(text || '').split(' ').map(function (part) {
@@ -812,29 +811,28 @@ h2{margin:0;font-size:28px;font-weight:700}
       return '<span class="ko" lang="ko">' + run + '</span>';
     });
   }
+  // One example block: Korean, the pronunciation only when it differs from the written Korean
+  // (brackets removed from the pronunciation, ? . ! , removed from the Korean, both trimmed),
+  // then the romanisation by syllables.
+  function exampleBlock(e) {
+    var pron = String(e.pronunciation || '').replace(/[\[\]]/g, '').trim();
+    var written = String(e.korean || '').replace(/[?.!,]/g, '').trim();
+    return '<div class="ex">' +
+      '<span class="ex-ko ko" lang="ko">' + esc(e.korean) + '</span>' +
+      (pron === written ? '' : '<span class="ex-pron ko" lang="ko">' + esc(e.pronunciation) + '</span>') +
+      '<span class="ex-rom">' + romWords(e.syllables) + '</span>' +
+      '</div>';
+  }
   function renderRules() {
     $('rulesList').innerHTML = rules.map(function (r, i) {
-      var ex = (r.examples || []).map(function (e) {
-        // Show the pronunciation only when it differs from the written Korean
-        // (brackets removed from the pronunciation, ? . ! , removed from the Korean, both trimmed).
-        var pron = String(e.pronunciation || '').replace(/[\[\]]/g, '').trim();
-        var written = String(e.korean || '').replace(/[?.!,]/g, '').trim();
-        return '<div class="ex">' +
-          '<span class="ex-ko ko" lang="ko">' + esc(e.korean) + '</span>' +
-          (pron === written ? '' : '<span class="ex-pron ko" lang="ko">' + esc(e.pronunciation) + '</span>') +
-          '<span class="ex-rom">' + romWords(e.syllables) + '</span>' +
-          '</div>';
-      }).join('');
       var points = (r.points || []).map(function (p) {
         return '<li><span class="point-text">' + markKorean(p.text) + '</span>' +
-          (p.examples || []).map(function (e) {
-            return '<span class="point-ex">' + markKorean('Example: ' + e) + '</span>';
-          }).join('') +
+          (p.examples || []).map(exampleBlock).join('') +
           '</li>';
       }).join('');
       return '<article class="card rule">' +
         '<h2 class="rule-title">' + (i + 1) + '. ' + markKorean(r.title) + '</h2>' +
-        '<ul class="rule-points">' + points + '</ul>' + ex +
+        '<ul class="rule-points">' + points + '</ul>' +
         '<a class="rule-source" href="' + esc(r.source) + '" target="_blank" rel="noopener">Source</a>' +
         '</article>';
     }).join('');
