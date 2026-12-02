@@ -159,7 +159,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   <div id="loadError" class="error" role="alert" hidden></div>
 
   <!-- Rules -->
-  <section class="panel" id="rules" role="tabpanel" aria-labelledby="tabRules" hidden>
+  <section class="panel" id="rules" role="tabpanel" aria-labelledby="tabRules">
     <h1>Rules</h1>
     <div class="card empty" id="rulesInfo">Loading rules…</div>
     <div class="rules" id="rulesList"></div>
@@ -299,7 +299,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   </section>
 
   <!-- Test (the typed quiz; internal ids keep the name quiz) -->
-  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz">
+  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz" hidden>
     <h1>Test</h1>
     <div class="panel" id="quizSetup">
     <div class="tiles">
@@ -396,10 +396,10 @@ h2{margin:0;font-size:28px;font-weight:700}
 
 <nav class="tabbar" role="tablist" aria-label="Sections">
   <div>
-    <button type="button" role="tab" id="tabRules" data-tab="rules" aria-controls="rules" aria-selected="false">Rules</button>
+    <button type="button" role="tab" id="tabRules" data-tab="rules" aria-controls="rules" aria-selected="true">Rules</button>
     <button type="button" role="tab" id="tabLearn" data-tab="learn" aria-controls="learn" aria-selected="false">Learn</button>
     <button type="button" role="tab" id="tabChoice" data-tab="choice" aria-controls="choice" aria-selected="false">Quiz</button>
-    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="true">Test</button>
+    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="false">Test</button>
   </div>
 </nav>
 
@@ -1051,7 +1051,7 @@ h2{margin:0;font-size:28px;font-weight:700}
         data = clean(d, data.settings);
         if (words.length) cleanCats();
         save(); renderSettings(); renderStats(); renderTiles(); renderChoiceStats(); renderChoiceTiles();
-        msg('Backup imported: ' + data.sessions.length + ' sessions.');
+        msg('Backup imported: ' + data.choiceSessions.length + ' quiz and ' + data.sessions.length + ' test sessions.');
       };
       r.readAsText(f);
     });
@@ -1125,7 +1125,8 @@ h2{margin:0;font-size:28px;font-weight:700}
   // ---------- boot ----------
   save();
   renderSettings();
-  showTab('quiz');
+  // Rules is the first step of the learning path, so the app opens on it.
+  showTab('rules');
   fetch('words.csv').then(function (r) {
     if (!r.ok) throw new Error('Could not load words.csv (' + r.status + ').');
     return r.text();
