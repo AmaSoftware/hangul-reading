@@ -82,10 +82,10 @@ h1{margin:0;font-size:28px;font-weight:700}
 .bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
 .bar .fill{height:100%;background:var(--accent)}
 /* Backup buttons, as in Hangul Quiz; scoped so .fill cannot clash with the progress bar. */
-#statsBackup{gap:8px}
-#statsBackup .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#statsBackup .outline{height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
-#statsBackup .fill{height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--card);font-size:16px;font-weight:600}
+#statsBackup,#chBackup{gap:8px}
+#statsBackup .two,#chBackup .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#statsBackup .outline,#chBackup .outline{height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+#statsBackup .fill,#chBackup .fill{height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--card);font-size:16px;font-weight:600}
 .qword{min-height:180px;display:flex;align-items:center;justify-content:center;padding:24px 20px;text-align:center}
 .qword .ko{font-size:44px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .answer{display:flex;flex-direction:column;gap:10px}
@@ -116,6 +116,7 @@ h2{margin:0;font-size:28px;font-weight:700}
 .row .r{font-size:17px;font-weight:600}
 .row .r .w{white-space:nowrap}
 .row .p{font-size:14px;color:var(--bad);white-space:pre-wrap}
+.row .p .w{white-space:nowrap}
 .row .d{font-size:16px;font-weight:600}
 .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nav .secondary{height:58px}
@@ -131,9 +132,19 @@ h2{margin:0;font-size:28px;font-weight:700}
 .trow .ph .r .w{white-space:nowrap}
 .num{text-align:right;font-size:15px}
 .low{color:var(--bad);font-weight:700}
+/* Quiz question view, as in Hangul Quiz's quiz screen. Options in one column (phrases are long),
+   romanisation only (no Polish line); the phrase card uses .qword, as the Test question. */
+#choiceRun .bar .fill{transition:width .2s}
+#choiceRun .qword{flex-direction:column;gap:10px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.opt{min-height:68px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;color:var(--ink)}
+.opt b{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.opt b .w{white-space:nowrap}
+.opt.ok{border:2px solid var(--ok);background:var(--ok-soft)}.opt.ok b{color:var(--ok)}
+.opt.bad{border:2px solid var(--bad);background:var(--bad-soft)}.opt.bad b{color:var(--bad)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
   padding:6px 12px calc(env(safe-area-inset-bottom) + 6px)}
-.tabbar div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabbar div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tabbar button{height:52px;border:0;border-radius:12px;background:transparent;font-size:16px;font-weight:600;color:var(--muted)}
 .tabbar button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
 </style>
@@ -193,9 +204,103 @@ h2{margin:0;font-size:28px;font-weight:700}
     </div>
   </section>
 
-  <!-- Quiz -->
-  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz">
+  <!-- Quiz (the four-option quiz; internal ids use choice) -->
+  <section class="panel" id="choice" role="tabpanel" aria-labelledby="tabChoice" hidden>
     <h1>Quiz</h1>
+    <!-- Start view, as the Test start view; the tiles count the Quiz statistics. -->
+    <div class="panel" id="choiceSetup">
+    <div class="tiles">
+      <div class="tile"><b id="chSessions">0</b><span>Sessions</span></div>
+      <div class="tile"><b id="chAccuracy">–</b><span>Accuracy</span></div>
+      <div class="tile"><b id="chUntested">0</b><span>Never tested</span></div>
+    </div>
+    <div class="block">
+      <span class="label">Categories</span>
+      <div class="chips" data-setting="cats"></div>
+    </div>
+    <div class="block">
+      <span class="label">Questions</span>
+      <div class="seg" data-setting="length">
+        <button type="button" data-len="10">10</button>
+        <button type="button" data-len="20">20</button>
+        <button type="button" data-len="50">50</button>
+      </div>
+    </div>
+    <div class="block">
+      <span class="label">Word order</span>
+      <div class="modes" data-setting="mode">
+        <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
+        <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
+        <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="choiceStart" disabled>Start quiz</button>
+      <button type="button" class="secondary" id="choiceStatsBtn">Statistics and backup</button>
+    </div>
+    </div>
+    <!-- Question view, as Hangul Quiz's quiz screen -->
+    <div class="panel" id="choiceRun" hidden>
+      <div class="topbar">
+        <button type="button" class="iconbtn" id="choiceQuit" aria-label="Quit quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <span class="muted" style="font-size:14px;font-weight:600" id="chMode"></span>
+        <span style="font-size:16px;font-weight:700" id="chCount"></span>
+      </div>
+      <div class="bar"><div class="fill" id="chBar" style="width:0"></div></div>
+      <div class="card qword">
+        <span class="ko" lang="ko" id="chWord"></span>
+        <span class="muted" style="font-size:14px" id="chCat"></span>
+      </div>
+      <div class="opts" id="chOpts"></div>
+    </div>
+    <!-- Result view, as Hangul Quiz's result screen; the meta line is the heading, as in the Test result -->
+    <div class="panel" id="choiceResult" hidden>
+      <span class="muted" style="font-size:14px;font-weight:600" id="chMeta"></span>
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:4px"><b id="chScore"></b><span class="muted" style="font-size:15px">correct</span></div>
+        <span style="font-size:32px;font-weight:700" id="chPct"></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="label">Missed this time</span>
+        <div class="card list" id="chMissed"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="choiceAgain">New quiz</button>
+        <button type="button" class="secondary" id="choiceBack">Back</button>
+      </div>
+    </div>
+    <!-- Statistics view, as the Test one; filled from the Quiz statistics -->
+    <div class="panel" id="choiceStats" hidden>
+      <div class="topbar" style="justify-content:flex-start">
+        <button type="button" class="iconbtn" id="chStatsBack" aria-label="Back to quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 style="font-size:26px">Statistics</h2>
+      </div>
+      <div class="block" id="chBackup">
+        <span class="label">Backup</span>
+        <div class="two">
+          <button type="button" class="fill" id="chExportBtn">Export stats</button>
+          <button type="button" class="outline" id="chImportBtn">Import stats</button>
+        </div>
+        <input type="file" id="chImportFile" accept=".json,application/json" hidden>
+        <p class="note" id="chBackupMsg" hidden></p>
+      </div>
+      <span class="label" id="chPastHead">Past quizzes</span>
+      <div class="card list" id="chPast"></div>
+      <div id="chStatsHead" style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="label">Per phrase</span>
+        <span class="muted" style="font-size:13px">Most failed first</span>
+      </div>
+      <div class="card table" id="chTable"></div>
+    </div>
+  </section>
+
+  <!-- Test (the typed quiz; internal ids keep the name quiz) -->
+  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz">
+    <h1>Test</h1>
     <div class="panel" id="quizSetup">
     <div class="tiles">
       <div class="tile"><b id="tSessions">0</b><span>Sessions</span></div>
@@ -223,13 +328,13 @@ h2{margin:0;font-size:28px;font-weight:700}
       </div>
     </div>
     <div class="actions">
-      <button type="button" class="primary" id="quizStart" disabled>Start quiz</button>
+      <button type="button" class="primary" id="quizStart" disabled>Start test</button>
       <button type="button" class="secondary" id="statsBtn">Statistics and backup</button>
     </div>
     </div>
     <div class="panel" id="quizRun" hidden>
       <div class="topbar">
-        <button type="button" class="iconbtn" id="quizQuit" aria-label="Quit quiz">
+        <button type="button" class="iconbtn" id="quizQuit" aria-label="Quit test">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
         <p class="note" id="quizCounter"></p>
@@ -256,14 +361,14 @@ h2{margin:0;font-size:28px;font-weight:700}
         <div class="card list" id="quizMissed"></div>
       </div>
       <div class="actions">
-        <button type="button" class="primary" id="quizAgain">New quiz</button>
+        <button type="button" class="primary" id="quizAgain">New test</button>
         <button type="button" class="secondary" id="quizBack">Back</button>
       </div>
     </div>
     <!-- Statistics view, as in Hangul Quiz -->
     <div class="panel" id="quizStats" hidden>
       <div class="topbar" style="justify-content:flex-start">
-        <button type="button" class="iconbtn" id="statsBack" aria-label="Back to quiz">
+        <button type="button" class="iconbtn" id="statsBack" aria-label="Back to test">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <h2 style="font-size:26px">Statistics</h2>
@@ -278,7 +383,7 @@ h2{margin:0;font-size:28px;font-weight:700}
         <input type="file" id="importFile" accept=".json,application/json" hidden>
         <p class="note" id="backupMsg" hidden></p>
       </div>
-      <span class="label" id="pastHead">Past quizzes</span>
+      <span class="label" id="pastHead">Past tests</span>
       <div class="card list" id="sPast"></div>
       <div id="statsHead" style="display:flex;justify-content:space-between;align-items:baseline">
         <span class="label">Per phrase</span>
@@ -293,7 +398,8 @@ h2{margin:0;font-size:28px;font-weight:700}
   <div>
     <button type="button" role="tab" id="tabRules" data-tab="rules" aria-controls="rules" aria-selected="false">Rules</button>
     <button type="button" role="tab" id="tabLearn" data-tab="learn" aria-controls="learn" aria-selected="false">Learn</button>
-    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="true">Quiz</button>
+    <button type="button" role="tab" id="tabChoice" data-tab="choice" aria-controls="choice" aria-selected="false">Quiz</button>
+    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="true">Test</button>
   </div>
 </nav>
 
@@ -301,7 +407,7 @@ h2{margin:0;font-size:28px;font-weight:700}
 (function () {
   'use strict';
   var KEY = 'hangulReading.v1';
-  var TABS = ['rules', 'learn', 'quiz'];
+  var TABS = ['rules', 'learn', 'choice', 'quiz'];
   var MODES = ['random', 'least', 'failed'];
   // Mode names as shown on the Word order buttons.
   var MODE_NAMES = { random: 'Random', least: 'Least tested', failed: 'Most failed' };
@@ -311,12 +417,16 @@ h2{margin:0;font-size:28px;font-weight:700}
   var rules = [];
 
   // ---------- storage ----------
-  function blank() { return { stats: {}, sessions: [], settings: { length: 20, mode: 'least', cats: [] } }; }
+  function blank() { return { stats: {}, sessions: [], choiceStats: {}, choiceSessions: [], settings: { length: 20, mode: 'least', cats: [] } }; }
   function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   // Repairs damaged values in a stored or imported object; returns null if it is not usable.
   // Missing or damaged settings are taken from fallback (defaults on load, current settings on import).
   function clean(d, fallback) {
     if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) return null;
+    // Quiz statistics use the same checks as stats and sessions; missing (data saved before
+    // the Quiz tab) or damaged values start empty instead of discarding the Test statistics.
+    if (!isObject(d.choiceStats)) d.choiceStats = {};
+    if (!Array.isArray(d.choiceSessions)) d.choiceSessions = [];
     if (!isObject(d.settings)) d.settings = { length: fallback.length, mode: fallback.mode, cats: fallback.cats.slice() };
     if (!Array.isArray(d.settings.cats)) d.settings.cats = [];
     if (MODES.indexOf(d.settings.mode) === -1) d.settings.mode = fallback.mode;
@@ -547,13 +657,15 @@ h2{margin:0;font-size:28px;font-weight:700}
   // Per-word stats, keyed by the Korean text: shown, correct, wrong (counts) and last
   // (ISO date-time). Fields missing from an older entry start at 0. No partial field is
   // written; an older entry that has one keeps it as stored. Saved at once.
-  function recordResult(ko, res) {
-    var s = isObject(data.stats[ko]) ? data.stats[ko] : {};
+  // stats is data.stats (Test) unless given; the Quiz tab passes data.choiceStats.
+  function recordResult(ko, res, stats) {
+    stats = stats || data.stats;
+    var s = isObject(stats[ko]) ? stats[ko] : {};
     ['shown', 'correct', 'wrong'].forEach(function (k) { s[k] = +s[k] || 0; });
     s.shown++;
     s[res]++;
     s.last = new Date().toISOString();
-    data.stats[ko] = s;
+    stats[ko] = s;
     save();
   }
   // End of the quiz: save one session (word stats were already saved per question by
@@ -567,7 +679,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     data.sessions.push({ date: new Date().toISOString(), length: total, mode: quizSettings.mode,
       cats: quizSettings.cats.slice(), correct: n.correct, wrong: n.wrong });
     save();
-    $('quizMeta').textContent = 'Quiz saved · ' + total + ' questions · ' + MODE_NAMES[quizSettings.mode];
+    $('quizMeta').textContent = 'Test saved · ' + total + ' questions · ' + MODE_NAMES[quizSettings.mode];
     $('quizScore').textContent = n.correct + ' / ' + total;
     $('quizPct').textContent = Math.round(100 * n.correct / total) + '%';
     // Wrong answers, in the order asked: Korean, romanisation by syllables (one element per
@@ -597,18 +709,22 @@ h2{margin:0;font-size:28px;font-weight:700}
   window.finishQuiz = finishQuiz;
   // Tiles on the Quiz start view, as in Hangul Quiz: counted over the words in words.csv only,
   // so stats kept for words no longer in the list do not count. Partial, if stored, is ignored.
-  function renderTiles() {
+  // With no arguments it draws the Test tiles from data.stats and data.sessions; the Quiz tab
+  // passes its own statistics, sessions and tile id prefix (renderChoiceTiles).
+  function renderTiles(stats, sessions, prefix) {
+    stats = stats || data.stats; sessions = sessions || data.sessions; prefix = prefix || 't';
     var shown = 0, correct = 0, untested = 0;
     words.forEach(function (w) {
-      var s = isObject(data.stats[w.ko]) ? data.stats[w.ko] : {};
+      var s = isObject(stats[w.ko]) ? stats[w.ko] : {};
       var n = +s.shown || 0;
       shown += n; correct += +s.correct || 0;
       if (!n) untested++;
     });
-    $('tSessions').textContent = data.sessions.length;
-    $('tAccuracy').textContent = shown ? Math.round(100 * correct / shown) + '%' : '–';
-    $('tUntested').textContent = untested;
+    $(prefix + 'Sessions').textContent = sessions.length;
+    $(prefix + 'Accuracy').textContent = shown ? Math.round(100 * correct / shown) + '%' : '–';
+    $(prefix + 'Untested').textContent = untested;
   }
+  function renderChoiceTiles() { renderTiles(data.choiceStats, data.choiceSessions, 'ch'); }
   // New quiz starts again at once with the current settings, as in Hangul Quiz.
   $('quizAgain').addEventListener('click', function () { startQuiz(data.settings); });
   // Back returns to the Quiz start view with the settings.
@@ -680,7 +796,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // is saved afterwards. Cancel changes nothing: the question, the typed text and any pending
   // move stay as they were.
   $('quizQuit').addEventListener('click', function () {
-    if (!window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) return;
+    if (!window.confirm('Quit this test? Answers so far stay in the statistics, but the test is not saved.')) return;
     stopPending();
     questions = []; answers = []; result = null;
     $('quizRun').hidden = true;
@@ -690,29 +806,158 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.scrollTo(0, 0);
   });
 
+  // ---------- choice (the Quiz tab, copied from Hangul Quiz) ----------
+  // chSession: {settings, qs, i, correct, missed, opts}; null when no quiz is running.
+  var chSession = null, chBusy = false;
+  // Option picking, as Hangul Quiz's tokens, clash, group and options: items are words, the
+  // group is the word's category, and the chosen categories are the running quiz's settings.
+  function tokens(rom) { return String(rom).toLowerCase().split('/').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function clash(a, b) { var ta = tokens(a.rom), tb = tokens(b.rom); return ta.some(function (t) { return tb.indexOf(t) !== -1; }); }
+  function group(it) { return it.cat; }
+  function choiceSelected() {
+    var cats = chSession.settings.cats;
+    if (!cats.length) return words;
+    return words.filter(function (w) { return cats.indexOf(w.cat) !== -1; });
+  }
+  function choiceOptions(q) {
+    function from(list) {
+      var chosen = [];
+      shuffle(list).forEach(function (it) {
+        if (chosen.length >= 3 || it.ko === q.ko || clash(it, q)) return;
+        if (chosen.some(function (o) { return clash(o, it); })) return;
+        chosen.push(it);
+      });
+      return chosen;
+    }
+    var sel = choiceSelected();
+    var pools = [sel, words.filter(function (i) { return group(i) === group(q); }), words];
+    var opts = [];
+    pools.forEach(function (pool) {
+      if (opts.length >= 3) return;
+      var more = from(pool).filter(function (it) { return !opts.some(function (o) { return o.ko === it.ko || clash(o, it); }); });
+      opts = opts.concat(more).slice(0, 3);
+    });
+    return shuffle(opts.concat([q]));
+  }
+  function choiceStart() {
+    var used = { length: data.settings.length, mode: data.settings.mode, cats: data.settings.cats.slice() };
+    var qs = orderWords(words, used, data.choiceStats).slice(0, used.length);
+    if (!qs.length) return;
+    chSession = { settings: used, qs: qs, i: 0, correct: 0, missed: [] };
+    $('chMode').textContent = MODE_NAMES[used.mode];
+    $('choiceSetup').hidden = true;
+    $('choiceResult').hidden = true;
+    $('choiceRun').hidden = false;
+    window.scrollTo(0, 0);
+    renderChoiceQ();
+  }
+  function renderChoiceQ() {
+    var q = chSession.qs[chSession.i];
+    chBusy = false;
+    chSession.opts = choiceOptions(q);
+    $('chCount').textContent = (chSession.i + 1) + ' / ' + chSession.qs.length;
+    $('chBar').style.width = (100 * chSession.i / chSession.qs.length) + '%';
+    $('chWord').textContent = q.ko;
+    $('chCat').textContent = q.cat;
+    $('chOpts').innerHTML = chSession.opts.map(function (o, k) {
+      return '<button type="button" class="opt" data-k="' + k + '"><b>' + romWords(o.syl) + '</b></button>';
+    }).join('');
+  }
+  // Answer, as Hangul Quiz's option click handler: one tap per question. The answer goes to
+  // data.choiceStats through recordResult (which repairs damaged entries); the move on is kept
+  // in chPending so Quit can cancel it.
+  var chPending = null;
+  $('chOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || chBusy || !chSession) return;
+    chBusy = true;
+    var q = chSession.qs[chSession.i], o = chSession.opts[+b.dataset.k], right = o.ko === q.ko;
+    recordResult(q.ko, right ? 'correct' : 'wrong', data.choiceStats);
+    var btns = $('chOpts').children;
+    for (var k = 0; k < btns.length; k++) if (chSession.opts[k].ko === q.ko) btns[k].classList.add('ok');
+    if (right) chSession.correct++;
+    else { b.classList.add('bad'); chSession.missed.push({ ko: q.ko, syl: q.syl, picked: o.syl }); }
+    chPending = setTimeout(choiceNext, right ? 700 : 1600);
+  });
+  function choiceNext() {
+    chPending = null;
+    if (!chSession) return;
+    chSession.i++;
+    if (chSession.i < chSession.qs.length) renderChoiceQ(); else choiceFinish();
+  }
+  // End of the quiz, as Hangul Quiz's finish: one session saved to data.choiceSessions in
+  // Hangul Reading's shape, then the result view. Romanisation is shown by syllables.
+  function choiceFinish() {
+    var total = chSession.qs.length, wrong = total - chSession.correct;
+    data.choiceSessions.push({ date: new Date().toISOString(), length: total, mode: chSession.settings.mode,
+      cats: chSession.settings.cats.slice(), correct: chSession.correct, wrong: wrong });
+    save();
+    $('chMeta').textContent = 'Quiz saved · ' + total + ' questions · ' + MODE_NAMES[chSession.settings.mode];
+    $('chScore').textContent = chSession.correct + ' / ' + total;
+    $('chPct').textContent = Math.round(100 * chSession.correct / total) + '%';
+    $('chMissed').innerHTML = chSession.missed.length ? chSession.missed.map(function (m) {
+      return '<div class="row"><span class="ko" lang="ko">' + esc(m.ko) + '</span><span class="r">' + romWords(m.syl) + '</span><span class="p">you picked ' + romWords(m.picked) + '</span></div>';
+    }).join('') : '<div class="empty">Nothing missed.</div>';
+    $('choiceRun').hidden = true;
+    $('choiceResult').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  // New quiz starts again at once with the current settings; Back returns to the start view.
+  $('choiceAgain').addEventListener('click', choiceStart);
+  $('choiceBack').addEventListener('click', function () {
+    $('choiceResult').hidden = true;
+    $('choiceSetup').hidden = false;
+    renderChoiceTiles();
+    window.scrollTo(0, 0);
+  });
+  $('choiceStart').addEventListener('click', choiceStart);
+  // Quit, as Hangul Quiz's: asks first; Yes also cancels a waiting move on, so nothing advances
+  // or is saved afterwards. Answers already given stay in data.choiceStats.
+  $('choiceQuit').addEventListener('click', function () {
+    if (window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) {
+      if (chPending !== null) { clearTimeout(chPending); chPending = null; }
+      chSession = null;
+      $('choiceRun').hidden = true;
+      $('choiceResult').hidden = true;
+      $('choiceSetup').hidden = false;
+      renderChoiceTiles();
+      window.scrollTo(0, 0);
+    }
+  });
+  // For the tests: the option picker and the word list.
+  window.choiceOptions = function (q) { return choiceOptions(q); };
+  window.choiceWords = function () { return words; };
+
   // ---------- statistics ----------
   // Per-phrase table, as Hangul Quiz's renderStats: one row per word in words.csv. Tested words
   // first, lowest correct/shown first, ties by more wrong first; then never-tested words.
   // Right is correct only (partial, if stored, is ignored); below 75% gets the low class.
   // A damaged or missing stats entry counts as never tested. All values are escaped.
-  function wordStats(ko) {
-    var s = isObject(data.stats[ko]) ? data.stats[ko] : {};
+  // With no arguments renderStats draws the Test view from data.stats and data.sessions; the
+  // Quiz tab passes its own statistics, sessions and element ids (renderChoiceStats).
+  function wordStats(ko, stats) {
+    stats = stats || data.stats;
+    var s = isObject(stats[ko]) ? stats[ko] : {};
     return { shown: +s.shown || 0, correct: +s.correct || 0, wrong: +s.wrong || 0 };
   }
-  function renderStats() {
-    var tested = words.filter(function (w) { return wordStats(w.ko).shown; });
-    var untested = words.filter(function (w) { return !wordStats(w.ko).shown; });
+  function renderStats(stats, sessions, ids) {
+    stats = stats || data.stats; sessions = sessions || data.sessions;
+    ids = ids || { table: 'sTable', past: 'sPast', none: 'No tests yet.' };
+    var tested = words.filter(function (w) { return wordStats(w.ko, stats).shown; });
+    var untested = words.filter(function (w) { return !wordStats(w.ko, stats).shown; });
     tested.sort(function (a, b) {
-      var A = wordStats(a.ko), B = wordStats(b.ko);
+      var A = wordStats(a.ko, stats), B = wordStats(b.ko, stats);
       return (A.correct / A.shown) - (B.correct / B.shown) || B.wrong - A.wrong;
     });
     var html = '<div class="trow thead"><span>Phrase</span><span class="num">Tested</span><span class="num">Right</span></div>';
     tested.concat(untested).forEach(function (w) {
-      var s = wordStats(w.ko), pct = s.shown ? Math.round(100 * s.correct / s.shown) : null;
+      var s = wordStats(w.ko, stats), pct = s.shown ? Math.round(100 * s.correct / s.shown) : null;
       html += '<div class="trow"><div class="ph"><span class="ko" lang="ko">' + esc(w.ko) + '</span><span class="r">' + romWords(w.syl) + '</span></div><span class="num">' + s.shown + '</span><span class="num' + (pct !== null && pct < 75 ? ' low' : '') + '">' + (pct === null ? '–' : pct + '%') + '</span></div>';
     });
-    $('sTable').innerHTML = html;
-    renderPast();
+    $(ids.table).innerHTML = html;
+    renderPast(sessions, ids.past, ids.none);
+  }
+  function renderChoiceStats() {
+    renderStats(data.choiceStats, data.choiceSessions, { table: 'chTable', past: 'chPast', none: 'No quizzes yet.' });
   }
   // Past quizzes, newest first (sessions are stored oldest first). Entries that are not objects
   // are skipped; a missing or non-number count shows 0, a percentage that cannot be worked out
@@ -727,12 +972,14 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (!d || isNaN(d.getTime())) return String(v);
     return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
-  function renderPast() {
-    var list = $('sPast');
+  // sessions, the list id and the empty text default to Test's.
+  function renderPast(sessions, listId, none) {
+    sessions = sessions || data.sessions;
+    var list = $(listId || 'sPast');
     list.textContent = '';
-    var shown = data.sessions.filter(isObject).reverse();
+    var shown = sessions.filter(isObject).reverse();
     if (!shown.length) {
-      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No quizzes yet.';
+      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = none || 'No tests yet.';
       list.appendChild(empty);
       return;
     }
@@ -752,43 +999,65 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('quizStats').hidden = false;
     window.scrollTo(0, 0);
   });
+  // The Quiz tab's Statistics and backup opens its own Statistics view; Back returns to its start view.
+  $('choiceStatsBtn').addEventListener('click', function () {
+    renderChoiceStats();
+    $('choiceSetup').hidden = true;
+    $('choiceStats').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  $('chStatsBack').addEventListener('click', function () {
+    $('choiceStats').hidden = true;
+    $('choiceSetup').hidden = false;
+    renderChoiceTiles();
+    window.scrollTo(0, 0);
+  });
   // ---------- backup ----------
-  function msg(t) { $('backupMsg').textContent = t; $('backupMsg').hidden = !t; }
-  // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
-  // Reads data only; nothing is saved.
-  $('exportBtn').addEventListener('click', function () {
-    var day = new Date().toISOString().slice(0, 10);
-    var name = 'hangul-reading-backup-' + day + '.json';
-    var json = JSON.stringify({ app: 'hangul-reading', version: 1, exported: new Date().toISOString(), data: data }, null, 1);
-    var file;
-    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'Hangul Reading backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
-      return;
-    }
-    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    msg('Backup downloaded as ' + name + '.');
-  });
-  // Import as in Hangul Quiz: the input is cleared first so the same file can be picked again.
-  $('importBtn').addEventListener('click', function () { $('importFile').value = ''; $('importFile').click(); });
-  $('importFile').addEventListener('change', function () {
-    var f = this.files && this.files[0]; if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      var j = null;
-      try { j = JSON.parse(r.result); } catch (e) {}
-      var d = isObject(j) && j.app === 'hangul-reading' ? j.data : null;
-      if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) { msg('That file is not a Hangul Reading backup.'); return; }
-      if (!window.confirm('Replace your current statistics with this backup? This cannot be undone.')) return;
-      data = clean(d, data.settings);
-      if (words.length) cleanCats();
-      save(); renderSettings(); renderStats(); renderTiles();
-      msg('Backup imported: ' + data.sessions.length + ' sessions.');
-    };
-    r.readAsText(f);
-  });
+  // One Backup block in each Statistics view (Test: exportBtn, importBtn, importFile, backupMsg;
+  // Quiz: the same ids with the ch prefix). Both export and import the whole stored object,
+  // which holds the Test and the Quiz statistics; each block shows its messages on its own line.
+  function backupBlock(ids) {
+    function msg(t) { $(ids.msg).textContent = t; $(ids.msg).hidden = !t; }
+    // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
+    // Reads data only; nothing is saved.
+    $(ids.exp).addEventListener('click', function () {
+      var day = new Date().toISOString().slice(0, 10);
+      var name = 'hangul-reading-backup-' + day + '.json';
+      var json = JSON.stringify({ app: 'hangul-reading', version: 1, exported: new Date().toISOString(), data: data }, null, 1);
+      var file;
+      try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Hangul Reading backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      msg('Backup downloaded as ' + name + '.');
+    });
+    // Import as in Hangul Quiz: the input is cleared first so the same file can be picked again.
+    // A backup without the Quiz keys (made before the Quiz tab) imports with empty Quiz statistics
+    // (clean fills them in). Afterwards both tabs' tiles and Statistics views are redrawn, shown or not.
+    $(ids.imp).addEventListener('click', function () { $(ids.file).value = ''; $(ids.file).click(); });
+    $(ids.file).addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var j = null;
+        try { j = JSON.parse(r.result); } catch (e) {}
+        var d = isObject(j) && j.app === 'hangul-reading' ? j.data : null;
+        if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) { msg('That file is not a Hangul Reading backup.'); return; }
+        if (!window.confirm('Replace your current statistics with this backup? This cannot be undone.')) return;
+        data = clean(d, data.settings);
+        if (words.length) cleanCats();
+        save(); renderSettings(); renderStats(); renderTiles(); renderChoiceStats(); renderChoiceTiles();
+        msg('Backup imported: ' + data.sessions.length + ' sessions.');
+      };
+      r.readAsText(f);
+    });
+  }
+  backupBlock({ exp: 'exportBtn', imp: 'importBtn', file: 'importFile', msg: 'backupMsg' });
+  backupBlock({ exp: 'chExportBtn', imp: 'chImportBtn', file: 'chImportFile', msg: 'chBackupMsg' });
   // Back returns to the Quiz start view and redraws the tiles.
   $('statsBack').addEventListener('click', function () {
     $('quizStats').hidden = true;
@@ -845,6 +1114,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', String(t === name));
     });
     if (name === 'quiz') renderTiles();
+    if (name === 'choice') renderChoiceTiles();
     window.scrollTo(0, 0);
   }
   document.querySelector('.tabbar').addEventListener('click', function (e) {
@@ -868,7 +1138,10 @@ h2{margin:0;font-size:28px;font-weight:700}
     renderSettings();
     $('learnStart').disabled = !words.length;
     $('quizStart').disabled = !words.length;
+    // As Hangul Quiz: four options need at least four words.
+    $('choiceStart').disabled = words.length < 4;
     renderTiles();
+    renderChoiceTiles();
   }).catch(function (e) {
     $('countLine').textContent = '';
     $('loadError').textContent = e.message || 'Could not load words.csv.';
