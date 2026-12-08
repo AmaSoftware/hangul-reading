@@ -24,8 +24,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "G, D, B or K, T, P depending on position",
@@ -63,8 +62,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "R or L depending on position",
@@ -102,8 +100,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "Sounds blend with their neighbours",
@@ -141,8 +138,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "An extra sound slips in",
@@ -158,8 +154,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "D and T turn into J and CH before \"i\"",
@@ -186,8 +181,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "ㅎ adds a puff of air",
@@ -214,8 +208,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "Tense sounds are not shown",
@@ -231,8 +224,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "A final consonant moves to the next vowel",
@@ -248,8 +240,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   },
   {
     "title": "ㅎ goes silent before a vowel",
@@ -265,8 +256,7 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
+    ]
   },
   {
     "title": "ㅢ is always written ui",
@@ -282,7 +272,6 @@
           }
         ]
       }
-    ],
-    "source": "https://korean.go.kr/front_eng/roman/roman_01.do"
+    ]
   }
 ]

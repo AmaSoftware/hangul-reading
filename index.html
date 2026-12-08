@@ -76,7 +76,6 @@ h1{margin:0;font-size:28px;font-weight:700}
 .ex-pron{font-size:15px;color:var(--muted);word-break:keep-all}
 .ex-rom{font-size:17px;font-weight:600;color:var(--accent);line-height:1.4}
 .ex-rom .w{white-space:nowrap}
-.rule-source{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--accent)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
 .bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
@@ -251,7 +250,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       <div class="bar"><div class="fill" id="chBar" style="width:0"></div></div>
       <div class="card qword">
         <span class="ko" lang="ko" id="chWord"></span>
-        <span class="muted" style="font-size:14px" id="chCat"></span>
+        <span class="muted" style="font-size:14px" id="chEn"></span>
       </div>
       <div class="opts" id="chOpts"></div>
     </div>
@@ -858,7 +857,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('chCount').textContent = (chSession.i + 1) + ' / ' + chSession.qs.length;
     $('chBar').style.width = (100 * chSession.i / chSession.qs.length) + '%';
     $('chWord').textContent = q.ko;
-    $('chCat').textContent = q.cat;
+    $('chEn').textContent = q.en;
     $('chOpts').innerHTML = chSession.opts.map(function (o, k) {
       return '<button type="button" class="opt" data-k="' + k + '"><b>' + romWords(o.syl) + '</b></button>';
     }).join('');
@@ -1067,7 +1066,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   });
 
   // ---------- rules ----------
-  // One card per rule: title, a bullet list of points (each point's text followed by its example blocks), then a Source link.
+  // One card per rule: title, then a bullet list of points (each point's text followed by its example blocks).
   // Each romanised word is its own element, so a line only breaks between words.
   function romWords(text) {
     return String(text || '').split(' ').map(function (part) {
@@ -1102,7 +1101,6 @@ h2{margin:0;font-size:28px;font-weight:700}
       return '<article class="card rule">' +
         '<h2 class="rule-title">' + (i + 1) + '. ' + markKorean(r.title) + '</h2>' +
         '<ul class="rule-points">' + points + '</ul>' +
-        '<a class="rule-source" href="' + esc(r.source) + '" target="_blank" rel="noopener">Source</a>' +
         '</article>';
     }).join('');
   }
