@@ -41,6 +41,18 @@
         ]
       },
       {
+        "text": "ㄱ, ㄷ, ㅂ and ㅈ at the start of a phrase - are written g, d, b and j, but sound like a soft k, t, p and cz.",
+        "examples": [
+          {
+            "korean": "바다",
+            "pronunciation": "[바다]",
+            "romanisation": "bada",
+            "syllables": "ba-da",
+            "sound": "pa-da"
+          }
+        ]
+      },
+      {
         "text": "ㄱ, ㄷ and ㅂ before a consonant or at the end of a word - are written k, t and p.",
         "examples": [
           {

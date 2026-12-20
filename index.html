@@ -64,6 +64,9 @@ h1{margin:0;font-size:28px;font-weight:700}
 .face .pl{font-size:17px;color:var(--muted)}
 .face .rom{font-size:30px;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
 .face .rom .w{white-space:nowrap}
+.face .say{font-size:17px;color:var(--muted)}
+.face .say[hidden]{display:none}
+.face .say .w{white-space:nowrap}
 .rules{display:flex;flex-direction:column;gap:14px}
 .rule{padding:18px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
 .rule-title{margin:0;font-size:19px;font-weight:700;line-height:1.3}
@@ -76,6 +79,7 @@ h1{margin:0;font-size:28px;font-weight:700}
 .ex-pron{font-size:15px;color:var(--muted);word-break:keep-all}
 .ex-rom{font-size:17px;font-weight:600;color:var(--accent);line-height:1.4}
 .ex-rom .w{white-space:nowrap}
+.ex-say{font-size:15px;color:var(--muted)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
 .bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
@@ -130,6 +134,11 @@ h2{margin:0;font-size:28px;font-weight:700}
 .trow .ph .r{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .trow .ph .r .w{white-space:nowrap}
 .num{text-align:right;font-size:15px}
+/* Dataset view: the Statistics table look with two columns: the phrase cell (Korean with the
+   romanisation under it) and the English. */
+#dsTable .trow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+#dsTable .trow>span{min-width:0;overflow-wrap:anywhere}
+#dsTable .trow .en{font-size:15px}
 .low{color:var(--bad);font-weight:700}
 /* Quiz question view, as in Hangul Quiz's quiz screen. Options in one column (phrases are long),
    romanisation only (no Polish line); the phrase card uses .qword, as the Test question. */
@@ -152,7 +161,10 @@ h2{margin:0;font-size:28px;font-weight:700}
 
 <main class="screen">
   <header style="display:flex;flex-direction:column;gap:6px">
-    <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1">한글</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1">한글</div>
+      <button type="button" class="secondary" id="datasetBtn" style="padding:0 18px" disabled>Dataset</button>
+    </div>
     <p class="note" id="countLine">Loading words…</p>
   </header>
   <div id="loadError" class="error" role="alert" hidden></div>
@@ -193,6 +205,7 @@ h2{margin:0;font-size:28px;font-weight:700}
         </span>
         <span class="face" id="learnBack" hidden>
           <span class="rom" data-field="syl"></span>
+          <span class="say" id="learnSay"></span>
         </span>
       </button>
       <div class="nav">
@@ -391,6 +404,17 @@ h2{margin:0;font-size:28px;font-weight:700}
       <div class="card table" id="sTable"></div>
     </div>
   </section>
+
+  <!-- Dataset: every loaded item, shown in place of the tab panel; the tab bar stays visible -->
+  <section class="panel" id="dataset" hidden>
+    <div class="topbar" style="justify-content:flex-start">
+      <button type="button" class="iconbtn" id="datasetBack" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 style="font-size:26px">Dataset</h2>
+    </div>
+    <div class="card table" id="dsTable" role="table" aria-label="Dataset"></div>
+  </section>
 </main>
 
 <nav class="tabbar" role="tablist" aria-label="Sections">
@@ -521,14 +545,15 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
     return rows;
   }
-  // Keeps each word as {ko, pron, rom, syl, en, pl, cat}; skips rows with an empty
+  // Keeps each word as {ko, pron, rom, syl, say, en, pl, cat}; skips rows with an empty
   // Korean or Romanisation cell and repeated Korean values. syl is the
-  // Romanisation (syllables) value shown to the user, or rom when that cell is empty.
+  // Romanisation (syllables) value shown to the user, or rom when that cell is empty. say is the
+  // Pronunciation (Polish) value: how the phrase sounds, shown on the back of the Learn card.
   function toWords(rows) {
     var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
     function col(name) { return head.indexOf(name); }
     var iK = col('korean'), iP = col('pronunciation'), iR = col('romanisation'),
-        iS = col('romanisation (syllables)'), iE = col('english'), iL = col('polish'), iC = col('category');
+        iS = col('romanisation (syllables)'), iY = col('pronunciation (polish)'), iE = col('english'), iL = col('polish'), iC = col('category');
     if (iK < 0 || iR < 0) throw new Error('words.csv needs the columns Korean and Romanisation.');
     function cell(r, i) { return i >= 0 ? (r[i] || '').trim() : ''; }
     var seen = {}, out = [];
@@ -536,7 +561,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       var ko = cell(r, iK), rom = cell(r, iR);
       if (!ko || !rom || seen[ko]) return;
       seen[ko] = 1;
-      out.push({ ko: ko, pron: cell(r, iP), rom: rom, syl: cell(r, iS) || rom, en: cell(r, iE), pl: cell(r, iL), cat: cell(r, iC) });
+      out.push({ ko: ko, pron: cell(r, iP), rom: rom, syl: cell(r, iS) || rom, say: cell(r, iY), en: cell(r, iE), pl: cell(r, iL), cat: cell(r, iC) });
     });
     return out;
   }
@@ -577,6 +602,9 @@ h2{margin:0;font-size:28px;font-weight:700}
       if (i) rom.appendChild(document.createTextNode(' '));
       var s = document.createElement('span'); s.className = 'w'; s.textContent = part; rom.appendChild(s);
     });
+    // Under it, how the phrase sounds, also breaking only between words; hidden when empty.
+    $('learnSay').innerHTML = romWords(w.say);
+    $('learnSay').hidden = !w.say;
     $('learnFront').hidden = false;
     $('learnBack').hidden = true;
     $('learnPrev').disabled = pos === 0;
@@ -1081,7 +1109,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   }
   // One example block: Korean, the pronunciation only when it differs from the written Korean
   // (brackets removed from the pronunciation, ? . ! , removed from the Korean, both trimmed),
-  // then the romanisation by syllables.
+  // then the romanisation by syllables and, when the example has one, how it sounds.
   function exampleBlock(e) {
     var pron = String(e.pronunciation || '').replace(/[\[\]]/g, '').trim();
     var written = String(e.korean || '').replace(/[?.!,]/g, '').trim();
@@ -1089,6 +1117,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       '<span class="ex-ko ko" lang="ko">' + esc(e.korean) + '</span>' +
       (pron === written ? '' : '<span class="ex-pron ko" lang="ko">' + esc(e.pronunciation) + '</span>') +
       '<span class="ex-rom">' + romWords(e.syllables) + '</span>' +
+      (e.sound ? '<span class="ex-say">sounds like ' + esc(e.sound) + '</span>' : '') +
       '</div>';
   }
   function renderRules() {
@@ -1106,7 +1135,10 @@ h2{margin:0;font-size:28px;font-weight:700}
   }
 
   // ---------- tabs ----------
+  var currentTab = 'rules';
   function showTab(name) {
+    currentTab = name;
+    $('dataset').hidden = true;
     TABS.forEach(function (t) {
       $(t).hidden = t !== name;
       document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', String(t === name));
@@ -1118,6 +1150,54 @@ h2{margin:0;font-size:28px;font-weight:700}
   document.querySelector('.tabbar').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     showTab(b.dataset.tab);
+  });
+
+  // ---------- dataset ----------
+  // Opens in place of the current tab panel; Back unhides that panel as it was, so its state
+  // (start view, run, statistics) and scroll position are kept. All values are set as text
+  // or escaped.
+  var datasetScroll = 0;
+  function cellEl(role, text) {
+    var c = document.createElement('span');
+    c.setAttribute('role', role);
+    c.textContent = text;
+    return c;
+  }
+  function renderDataset() {
+    var t = $('dsTable');
+    t.textContent = '';
+    var head = document.createElement('div');
+    head.className = 'trow thead';
+    head.setAttribute('role', 'row');
+    ['Korean', 'English'].forEach(function (h) { head.appendChild(cellEl('columnheader', h)); });
+    t.appendChild(head);
+    words.forEach(function (w) {
+      var row = document.createElement('div');
+      row.className = 'trow';
+      row.setAttribute('role', 'row');
+      // The phrase cell as in the Statistics table: Korean, then the romanisation by syllables.
+      var ph = cellEl('cell', '');
+      ph.className = 'ph';
+      ph.innerHTML = '<span class="ko" lang="ko">' + esc(w.ko) + '</span><span class="r">' + romWords(w.syl) + '</span>';
+      row.appendChild(ph);
+      var en = cellEl('cell', w.en);
+      en.className = 'en';
+      row.appendChild(en);
+      t.appendChild(row);
+    });
+  }
+  $('datasetBtn').addEventListener('click', function () {
+    if (!words.length || !$('dataset').hidden) return;
+    datasetScroll = window.scrollY;
+    renderDataset();
+    $(currentTab).hidden = true;
+    $('dataset').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  $('datasetBack').addEventListener('click', function () {
+    $('dataset').hidden = true;
+    $(currentTab).hidden = false;
+    window.scrollTo(0, datasetScroll);
   });
 
   // ---------- boot ----------
@@ -1135,6 +1215,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     cleanCats();
     if (data.settings.cats.join('\n') !== before) save();
     renderSettings();
+    $('datasetBtn').disabled = !words.length;
     $('learnStart').disabled = !words.length;
     $('quizStart').disabled = !words.length;
     // As Hangul Quiz: four options need at least four words.
