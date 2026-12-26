@@ -1,0 +1,4 @@
+[
+  { "id": "phrases", "name": "Phrases", "file": "words.csv" },
+  { "id": "course", "name": "Course", "file": "course.csv" }
+]

@@ -2,8 +2,9 @@
 // Serves the saved copy straight away (works offline) and refreshes the
 // saved copy in the background whenever the phone is online, so an edited
 // words.csv, rules.json or index.html shows up on the next launch.
-var CACHE = 'hangul-reading-v1';
-var FILES = ['./', 'index.html', 'words.csv', 'rules.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// The datasets are not in FILES: index.html saves them in this cache, under the same name.
+var CACHE = 'hangul-reading-v2';
+var FILES = ['./', 'index.html', 'datasets.json', 'rules.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -11,7 +12,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.startsWith('hangul-reading-') && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 

@@ -6,7 +6,7 @@
 <title>Hangul Reading</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hangul Reading">
+<meta name="apple-mobile-web-app-title" content="한글 Reading">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F6F7FB">
 <link rel="manifest" href="manifest.json">
@@ -45,6 +45,13 @@ h1{margin:0;font-size:28px;font-weight:700}
 .mode b{font-size:16px;font-weight:600;color:var(--ink)}.mode span{font-size:13px;color:var(--muted)}
 .mode[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
 .mode[aria-pressed="true"] b{color:var(--accent)}
+/* Profile rows: the look of the Word order buttons, with a tick at the right of the name. */
+#profileList b{display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+#profileList svg{flex:none}
+/* Under each name, Rename in the left half of the row and Delete in the right half. */
+#profileList{gap:20px}
+.profile{display:flex;flex-direction:column;gap:8px}
+.profile .mode~.nav .secondary{height:44px;font-size:15px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--card);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
 .tile b{font-size:22px}.tile span{font-size:12px;color:var(--muted)}
@@ -54,6 +61,8 @@ h1{margin:0;font-size:28px;font-weight:700}
 .primary{height:58px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
 .secondary{height:50px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
 .primary:disabled,.secondary:disabled{opacity:.5}
+/* A profile name too long for the header row ends in an ellipsis. */
+#profileBtn span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* min-height fits the tallest card front in words.csv at 390px wide (369px), so the card keeps
    one height on front and back and from card to card, and the buttons below never move. */
 .big{width:100%;border:0;color:var(--ink);min-height:384px;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px}
@@ -89,6 +98,14 @@ h1{margin:0;font-size:28px;font-weight:700}
 #statsBackup .two,#chBackup .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #statsBackup .outline,#chBackup .outline{height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
 #statsBackup .fill,#chBackup .fill{height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--card);font-size:16px;font-weight:600}
+#statsBackup .fill:disabled,#chBackup .fill:disabled{opacity:.5}
+/* The profiles in a chosen backup file: the look of the Word order buttons, with a tick box at the left. */
+.pick{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+.pick input{grid-row:1/4;width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:inherit}
+#backupMsg,#chBackupMsg{overflow-wrap:anywhere}
+.pick b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pick:has(:checked){border:2px solid var(--accent);background:var(--accent-soft)}
+.pick:has(:disabled){opacity:.5;cursor:default}
 .qword{min-height:180px;display:flex;align-items:center;justify-content:center;padding:24px 20px;text-align:center}
 .qword .ko{font-size:44px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .answer{display:flex;flex-direction:column;gap:10px}
@@ -162,7 +179,8 @@ h2{margin:0;font-size:28px;font-weight:700}
 <main class="screen">
   <header style="display:flex;flex-direction:column;gap:6px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1">한글</div>
+      <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1;flex:none">한글</div>
+      <button type="button" class="secondary" id="profileBtn" style="padding:0 18px;min-width:0;margin-left:auto"><span></span></button>
       <button type="button" class="secondary" id="datasetBtn" style="padding:0 18px" disabled>Dataset</button>
     </div>
     <p class="note" id="countLine">Loading words…</p>
@@ -293,11 +311,13 @@ h2{margin:0;font-size:28px;font-weight:700}
       </div>
       <div class="block" id="chBackup">
         <span class="label">Backup</span>
+        <p class="note">One file holds all profiles.</p>
         <div class="two">
           <button type="button" class="fill" id="chExportBtn">Export stats</button>
           <button type="button" class="outline" id="chImportBtn">Import stats</button>
         </div>
         <input type="file" id="chImportFile" accept=".json,application/json" hidden>
+        <div class="block" id="chImportList" role="group" aria-label="Profiles in the backup" hidden></div>
         <p class="note" id="chBackupMsg" hidden></p>
       </div>
       <span class="label" id="chPastHead">Past quizzes</span>
@@ -388,11 +408,13 @@ h2{margin:0;font-size:28px;font-weight:700}
       <!-- Backup block, as in Hangul Quiz. -->
       <div class="block" id="statsBackup">
         <span class="label">Backup</span>
+        <p class="note">One file holds all profiles.</p>
         <div class="two">
           <button type="button" class="fill" id="exportBtn">Export stats</button>
           <button type="button" class="outline" id="importBtn">Import stats</button>
         </div>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <div class="block" id="importList" role="group" aria-label="Profiles in the backup" hidden></div>
         <p class="note" id="backupMsg" hidden></p>
       </div>
       <span class="label" id="pastHead">Past tests</span>
@@ -415,6 +437,22 @@ h2{margin:0;font-size:28px;font-weight:700}
     </div>
     <div class="card table" id="dsTable" role="table" aria-label="Dataset"></div>
   </section>
+
+  <!-- Profiles: one row per profile, shown in place of the tab panel like Dataset -->
+  <section class="panel" id="profiles" hidden>
+    <div class="topbar" style="justify-content:flex-start">
+      <button type="button" class="iconbtn" id="profilesBack" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 style="font-size:26px">Profiles</h2>
+    </div>
+    <div class="modes" id="profileList"></div>
+    <div class="block">
+      <span class="label">Add a profile</span>
+      <div class="modes" id="addList"></div>
+      <p class="note" id="addNote">Loading…</p>
+    </div>
+  </section>
 </main>
 
 <nav class="tabbar" role="tablist" aria-label="Sections">
@@ -429,13 +467,22 @@ h2{margin:0;font-size:28px;font-weight:700}
 <script>
 (function () {
   'use strict';
-  var KEY = 'hangulReading.v1';
+  var KEY = 'hangulReading.v2';
+  // Where the statistics were before profiles. Only read, never written or removed.
+  var OLD_KEY = 'hangulReading.v1';
   var TABS = ['rules', 'learn', 'choice', 'quiz'];
   var MODES = ['random', 'least', 'failed'];
   // Mode names as shown on the Word order buttons.
   var MODE_NAMES = { random: 'Random', least: 'Least tested', failed: 'Most failed' };
   var LENGTHS = [10, 20, 50];
-  var data = load();
+  // The profiles an empty app starts with, in order.
+  var FIRST = [{ id: 'phrases', name: 'Phrases' }, { id: 'course', name: 'Course' }];
+  // store is the whole saved object; data is always the current profile inside it.
+  var store = load();
+  var data = store.profiles.filter(function (p) { return p.id === store.current; })[0];
+  // Each profile's word list, or the text of its loading error, by profile id; words is always
+  // the current profile's list, empty until it has loaded.
+  var lists = Object.create(null), listErrors = Object.create(null);
   var words = [];
   var rules = [];
 
@@ -443,7 +490,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   function blank() { return { stats: {}, sessions: [], choiceStats: {}, choiceSessions: [], settings: { length: 20, mode: 'least', cats: [] } }; }
   function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   // Repairs damaged values in a stored or imported object; returns null if it is not usable.
-  // Missing or damaged settings are taken from fallback (defaults on load, current settings on import).
+  // Missing or damaged settings are taken from fallback (defaults on load, the replaced profile's settings on import).
   function clean(d, fallback) {
     if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) return null;
     // Quiz statistics use the same checks as stats and sessions; missing (data saved before
@@ -456,14 +503,33 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (LENGTHS.indexOf(d.settings.length) === -1) d.settings.length = fallback.length;
     return d;
   }
-  function load() {
-    try {
-      var d = clean(JSON.parse(localStorage.getItem(KEY)), blank().settings);
-      if (d) return d;
-    } catch (e) {}
-    return blank();
+  // Repairs each stored profile on its own: one that clean cannot repair starts empty. A profile
+  // whose id is damaged takes the first starting profile that is not in the list.
+  function cleanProfiles(list) {
+    function named(id) { return FIRST.filter(function (f) { return f.id === id; })[0]; }
+    var ids = list.map(function (p) { return isObject(p) ? p.id : null; });
+    var spare = FIRST.filter(function (f) { return ids.indexOf(f.id) === -1; });
+    return list.map(function (p, i) {
+      var id = ids[i], name = isObject(p) ? p.name : null;
+      if (typeof id !== 'string' || !id) id = spare.length ? spare.shift().id : null;
+      if (!id) return null;
+      if (typeof name !== 'string' || !name) name = named(id) ? named(id).name : id;
+      return Object.assign({}, clean(p, blank().settings) || blank(), { id: id, name: name });
+    }).filter(Boolean);
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  // With no usable profile stored, the app starts with the first profiles, and the old history, if
+  // there is one, becomes Phrases. The save at boot stores that, so the move happens once.
+  function load() {
+    var d = read(KEY);
+    var usable = isObject(d) && Array.isArray(d.profiles) && d.profiles.some(function (p) { return clean(p, blank().settings); });
+    if (!usable) d = { profiles: [Object.assign({}, read(OLD_KEY), FIRST[0]), FIRST[1]] };
+    var profiles = cleanProfiles(d.profiles);
+    var known = profiles.some(function (p) { return p.id === d.current; });
+    return { version: 2, current: known ? d.current : profiles[0].id, profiles: profiles };
+  }
+  // True when it was saved.
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); return true; } catch (e) { return false; } }
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -477,7 +543,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     words.forEach(function (w) { if (!seen[w.cat]) { seen[w.cat] = 1; out.push(w.cat); } });
     return out;
   }
-  // Drops saved categories that are no longer in words.csv; all ticked means All.
+  // Drops saved categories that are no longer in the current profile's dataset; all ticked means All.
   function cleanCats() {
     var known = categories();
     data.settings.cats = data.settings.cats.filter(function (c) { return known.indexOf(c) !== -1; });
@@ -549,12 +615,13 @@ h2{margin:0;font-size:28px;font-weight:700}
   // Korean or Romanisation cell and repeated Korean values. syl is the
   // Romanisation (syllables) value shown to the user, or rom when that cell is empty. say is the
   // Pronunciation (Polish) value: how the phrase sounds, shown on the back of the Learn card.
-  function toWords(rows) {
+  // file is the file's name, for the error.
+  function toWords(rows, file) {
     var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
     function col(name) { return head.indexOf(name); }
     var iK = col('korean'), iP = col('pronunciation'), iR = col('romanisation'),
         iS = col('romanisation (syllables)'), iY = col('pronunciation (polish)'), iE = col('english'), iL = col('polish'), iC = col('category');
-    if (iK < 0 || iR < 0) throw new Error('words.csv needs the columns Korean and Romanisation.');
+    if (iK < 0 || iR < 0) throw new Error(file + ' needs the columns Korean and Romanisation.');
     function cell(r, i) { return i >= 0 ? (r[i] || '').trim() : ''; }
     var seen = {}, out = [];
     rows.slice(1).forEach(function (r) {
@@ -734,7 +801,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.scrollTo(0, 0);
   }
   window.finishQuiz = finishQuiz;
-  // Tiles on the Quiz start view, as in Hangul Quiz: counted over the words in words.csv only,
+  // Tiles on the Quiz start view, as in Hangul Quiz: counted over the current profile's words only,
   // so stats kept for words no longer in the list do not count. Partial, if stored, is ignored.
   // With no arguments it draws the Test tiles from data.stats and data.sessions; the Quiz tab
   // passes its own statistics, sessions and tile id prefix (renderChoiceTiles).
@@ -817,13 +884,11 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.scrollTo(0, 0);
   }
   $('quizStart').addEventListener('click', function () { startQuiz(data.settings); });
-  // Quit asks first. Yes returns to the start view without saving a session (word stats were
-  // already saved per answer by recordResult); clearing questions makes finishQuiz a no-op.
-  // Yes during the Correct/Wrong pause also cancels the pending move, so nothing advances or
-  // is saved afterwards. Cancel changes nothing: the question, the typed text and any pending
-  // move stay as they were.
-  $('quizQuit').addEventListener('click', function () {
-    if (!window.confirm('Quit this test? Answers so far stay in the statistics, but the test is not saved.')) return;
+  // Ends the test, if one is running, and shows the start view without saving a session (word stats
+  // were already saved per answer by recordResult); clearing questions makes finishQuiz a no-op.
+  // During the Correct/Wrong pause it also cancels the pending move, so nothing advances or
+  // is saved afterwards.
+  function endQuiz() {
     stopPending();
     questions = []; answers = []; result = null;
     $('quizRun').hidden = true;
@@ -831,6 +896,11 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('quizSetup').hidden = false;
     renderTiles();
     window.scrollTo(0, 0);
+  }
+  // Quit asks first. Cancel changes nothing: the question, the typed text and any pending
+  // move stay as they were.
+  $('quizQuit').addEventListener('click', function () {
+    if (window.confirm('Quit this test? Answers so far stay in the statistics, but the test is not saved.')) endQuiz();
   });
 
   // ---------- choice (the Quiz tab, copied from Hangul Quiz) ----------
@@ -937,25 +1007,27 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.scrollTo(0, 0);
   });
   $('choiceStart').addEventListener('click', choiceStart);
-  // Quit, as Hangul Quiz's: asks first; Yes also cancels a waiting move on, so nothing advances
-  // or is saved afterwards. Answers already given stay in data.choiceStats.
+  // Ends the quiz, if one is running, and shows the start view. Also cancels a waiting move on, so
+  // nothing advances or is saved afterwards. Answers already given stay in data.choiceStats.
+  function endChoice() {
+    if (chPending !== null) { clearTimeout(chPending); chPending = null; }
+    chSession = null;
+    $('choiceRun').hidden = true;
+    $('choiceResult').hidden = true;
+    $('choiceSetup').hidden = false;
+    renderChoiceTiles();
+    window.scrollTo(0, 0);
+  }
+  // Quit, as Hangul Quiz's: asks first.
   $('choiceQuit').addEventListener('click', function () {
-    if (window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) {
-      if (chPending !== null) { clearTimeout(chPending); chPending = null; }
-      chSession = null;
-      $('choiceRun').hidden = true;
-      $('choiceResult').hidden = true;
-      $('choiceSetup').hidden = false;
-      renderChoiceTiles();
-      window.scrollTo(0, 0);
-    }
+    if (window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) endChoice();
   });
   // For the tests: the option picker and the word list.
   window.choiceOptions = function (q) { return choiceOptions(q); };
   window.choiceWords = function () { return words; };
 
   // ---------- statistics ----------
-  // Per-phrase table, as Hangul Quiz's renderStats: one row per word in words.csv. Tested words
+  // Per-phrase table, as Hangul Quiz's renderStats: one row per word of the current profile. Tested words
   // first, lowest correct/shown first, ties by more wrong first; then never-tested words.
   // Right is correct only (partial, if stored, is ignored); below 75% gets the low class.
   // A damaged or missing stats entry counts as never tested. All values are escaped.
@@ -1040,51 +1112,209 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.scrollTo(0, 0);
   });
   // ---------- backup ----------
-  // One Backup block in each Statistics view (Test: exportBtn, importBtn, importFile, backupMsg;
-  // Quiz: the same ids with the ch prefix). Both export and import the whole stored object,
-  // which holds the Test and the Quiz statistics; each block shows its messages on its own line.
-  function backupBlock(ids) {
-    function msg(t) { $(ids.msg).textContent = t; $(ids.msg).hidden = !t; }
-    // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
-    // Reads data only; nothing is saved.
-    $(ids.exp).addEventListener('click', function () {
-      var day = new Date().toISOString().slice(0, 10);
-      var name = 'hangul-reading-backup-' + day + '.json';
-      var json = JSON.stringify({ app: 'hangul-reading', version: 1, exported: new Date().toISOString(), data: data }, null, 1);
-      var file;
-      try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Hangul Reading backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
-        return;
-      }
-      var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      msg('Backup downloaded as ' + name + '.');
+  // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
+  // The file holds every profile as the app has it now, also what could not be saved; nothing is saved.
+  // msg shows the message at the end.
+  function exportProfiles(msg) {
+    var day = new Date().toISOString().slice(0, 10);
+    var name = 'hangul-reading-backup-' + day + '.json';
+    var own = { current: store.current, profiles: store.profiles };
+    var json = JSON.stringify({ app: 'hangul-reading', version: 2, exported: new Date().toISOString(), data: own }, null, 1);
+    var file;
+    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Hangul Reading backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    msg('Backup downloaded as ' + name + '.');
+  }
+  // The profiles in the text of a backup file, as they are in it, or null when it is not a backup with
+  // at least one usable profile. A version 1 backup is from before profiles, so it is one: Phrases.
+  function readBackup(text) {
+    var j = null;
+    try { j = JSON.parse(text); } catch (e) {}
+    var d = isObject(j) && j.app === 'hangul-reading' ? j.data : null;
+    if (!isObject(d)) return null;
+    var found = Array.isArray(d.profiles) ? d.profiles.filter(isObject) : [Object.assign({}, d, FIRST[0])];
+    return found.some(function (p) { return cleanCopy(p, blank().settings); }) ? found : null;
+  }
+  // clean, without changing p. Null when the profile cannot be read; then it is never imported.
+  function cleanCopy(p, fallback) {
+    return clean(Object.assign({}, p, { settings: isObject(p.settings) ? Object.assign({}, p.settings) : null }), fallback);
+  }
+  // The name of a profile in a file; a missing or damaged one as on load.
+  function nameInFile(p) {
+    var first = FIRST.filter(function (f) { return f.id === p.id; })[0];
+    return [p.name, first && first.name, p.id].filter(function (v) { return typeof v === 'string' && tidyName(v); })[0] || 'No name';
+  }
+  // Fills list with one row per profile in the file, nothing ticked, and the two buttons.
+  // onImport gets the ticked profiles.
+  function renderImportList(list, found, onImport, onCancel) {
+    found.forEach(function (p) {
+      var row = document.createElement('label'), own = cleanCopy(p, blank().settings);
+      row.className = 'mode pick';
+      // Without an id it is not known which profile this is, so it cannot be ticked.
+      if (typeof p.id === 'string') row.dataset.id = p.id;
+      if (!own) row.dataset.unreadable = '';
+      row.innerHTML = '<input type="checkbox"> <b></b> <span></span> <span></span>';
+      setName(row.querySelector('b'), nameInFile(p));
+      if (own) row.querySelector('span').textContent = sessionsText(own);
+      list.appendChild(row);
     });
-    // Import as in Hangul Quiz: the input is cleared first so the same file can be picked again.
-    // A backup without the Quiz keys (made before the Quiz tab) imports with empty Quiz statistics
-    // (clean fills them in). Afterwards both tabs' tiles and Statistics views are redrawn, shown or not.
-    $(ids.imp).addEventListener('click', function () { $(ids.file).value = ''; $(ids.file).click(); });
+    list.insertAdjacentHTML('beforeend', '<div class="two"><button type="button" class="fill">Import selected</button><button type="button" class="outline">Cancel</button></div>');
+    var boxes = Array.prototype.slice.call(list.querySelectorAll('input')), buttons = list.querySelectorAll('button');
+    // Of two profiles with the same id, in a damaged file, only one can be ticked: they would go into the same place.
+    list.onchange = function (e) {
+      boxes.forEach(function (box) {
+        if (box !== e.target && box.parentNode.dataset.id === e.target.parentNode.dataset.id) box.checked = false;
+      });
+      updateImportLists();
+    };
+    buttons[0].addEventListener('click', function () { onImport(found.filter(function (p, i) { return boxes[i].checked; })); });
+    buttons[1].addEventListener('click', onCancel);
+    list.hidden = false;
+    updateImportLists();
+  }
+  // Writes on each row of an open list what its import does now, so the text stays right when a profile is
+  // renamed, deleted or added, or when datasets.json has loaded. The ticks stay, except where nothing can
+  // be imported any more. A readable profile that is here can always be replaced, also when its dataset is gone.
+  // While a list waits for a dataset (data-loading), its ticks stay as they are.
+  function updateImportLists() {
+    var ids = usableSets().map(function (d) { return d.id; });
+    ['importList', 'chImportList'].forEach(function (id) {
+      if ($(id).hidden) return;
+      all('#' + id + ' .pick').forEach(function (row) {
+        var here = profileOf(row.dataset.id), box = row.querySelector('input');
+        var why = 'unreadable' in row.dataset ? 'Cannot be read' : here ? '' : datasetsWhy || (ids.indexOf(row.dataset.id) === -1 ? 'Not in this app' : '');
+        row.lastElementChild.innerHTML = why ? esc(why) : here ? 'Replaces ' + markKorean(here.name) + ' on this phone' : 'Will be added';
+        box.disabled = !!why || 'loading' in $(id).dataset;
+        if (why) box.checked = false;
+      });
+      $(id).querySelector('.fill').disabled = 'loading' in $(id).dataset || !$(id).querySelector('input:checked');
+    });
+  }
+  function sessionsText(p) {
+    return p.choiceSessions.length + ' quiz and ' + p.sessions.length + ' test sessions';
+  }
+  // Imports the ticked profiles of a file, all or none. One that is on this phone gets the data of the file and
+  // keeps its name; the others are added last, in the order of the file, with their dataset from loaded.
+  // All questions come before the first change, so a No to any of them changes nothing.
+  // Returns the message to show, as page code, and true for done when the list can be closed.
+  function importProfiles(ticked, loaded) {
+    function join(names) { return names.map(markKorean).join(' and '); }
+    // Its row cannot be ticked either; see updateImportLists.
+    ticked = ticked.filter(function (p) { return cleanCopy(p, blank().settings); });
+    if (!ticked.length) return { text: '' };
+    var replaced = ticked.map(function (p) { return profileOf(p.id); }).filter(Boolean);
+    var run = replaced.indexOf(data) === -1 ? '' : switchQuestion();
+    if (run && !window.confirm(run)) return { text: '' };
+    if (replaced.length && !window.confirm('Replace the statistics of ' + replaced.map(function (p) { return p.name; }).join(' and ') +
+      ' with this backup? This cannot be undone.')) return { text: '' };
+    // The old profiles are not changed, only left out of the new list, so they can be put back.
+    var old = store.profiles, oldData = data, added = [];
+    store.profiles = old.slice();
+    var names = ticked.map(function (p) {
+      var here = profileOf(p.id);
+      var d = Object.assign(cleanCopy(p, (here || blank()).settings), { id: p.id, name: here ? here.name : freeName(nameInFile(p), p.id) });
+      if (here) store.profiles[store.profiles.indexOf(here)] = d;
+      else { store.profiles.push(d); added.push(p.id); }
+      if (here === data) data = d;
+      return d.name;
+    });
+    if (words.length) cleanCats();
+    if (!save()) {
+      store.profiles = old;
+      data = oldData;
+      return { text: 'Could not save ' + join(names) + ' on this phone.' };
+    }
+    // Before a timer of the run can add to the new statistics.
+    if (run) endRuns();
+    added.forEach(function (id) { keepSet(id, loaded[id]); });
+    // Both tabs' tiles and Statistics views are redrawn, shown or not.
+    renderSettings(); renderStats(); renderTiles(); renderChoiceStats(); renderChoiceTiles();
+    renderAdd();
+    return { text: 'Backup imported: ' + join(names) + '.', done: true };
+  }
+  // One Backup block in each Statistics view (Test: exportBtn, importBtn, importFile, importList, backupMsg;
+  // Quiz: the same ids with the ch prefix). Both export every profile, and open the list of a chosen file
+  // under their own buttons, with their own messages. Returns the function that closes the list.
+  function backupBlock(ids) {
+    var list = $(ids.list);
+    // html: names in it are escaped with markKorean.
+    function msg(html) { $(ids.msg).innerHTML = html; $(ids.msg).hidden = !html; }
+    $(ids.exp).addEventListener('click', function () {
+      var from = data.id;
+      // No message in another profile, if it was changed meanwhile.
+      exportProfiles(function (t) { if (data.id === from) msg(t); });
+    });
+    // Every close starts a new turn. A file that was chosen, or is still being read, from an earlier turn is
+    // dropped: a newer file was chosen, or the current profile was changed.
+    var turn = 0, pressed = 0;
+    function close() {
+      turn++;
+      delete list.dataset.loading;
+      list.hidden = true;
+      list.textContent = '';
+    }
+    // Loads the datasets of the ticked profiles that are not on this phone, then imports. The questions come
+    // after the loading, so nobody says yes to an import that then fails. While it loads, profiles can be
+    // renamed, deleted or added and answers given, so everything is looked up again afterwards.
+    function startImport(ticked, loaded) {
+      var missing = ticked.filter(function (p) { return !profileOf(p.id) && !loaded[p.id]; });
+      if (!missing.length) { endImport(importProfiles(ticked, loaded)); return; }
+      var mine = turn;
+      list.dataset.loading = '';
+      updateImportLists();
+      msg('Loading…');
+      Promise.all(missing.map(function (p) {
+        var set = usableSets().filter(function (d) { return d.id === p.id; })[0];
+        return set && loadSet(set).then(function (l) { loaded[p.id] = l; }, function () {});
+      })).then(function () {
+        // The list was closed: nothing is imported.
+        if (mine !== turn) { dropCopies(); return; }
+        delete list.dataset.loading;
+        updateImportLists();
+        var failed = missing.filter(function (p) { return !loaded[p.id]; });
+        if (failed.length) {
+          var names = failed.map(function (p) { return markKorean(freeName(nameInFile(p), p.id)); });
+          endImport({ text: 'Could not load ' + names.join(' and ') + '. Check your connection and try again.' });
+        } else if (!list.offsetParent) {
+          // No question about it on another tab or screen.
+          endImport({ text: 'Nothing was imported, because you left this page. Tap Import selected again.' });
+        } else startImport(ticked, loaded);
+      });
+    }
+    function endImport(end) {
+      msg(end.text);
+      if (end.done) { close(); screenClosed(); }
+      // sw.js may have saved a dataset that was loaded for nothing.
+      else dropCopies();
+    }
+    // The input is cleared first so the same file can be picked again.
+    $(ids.imp).addEventListener('click', function () { pressed = turn; $(ids.file).value = ''; $(ids.file).click(); });
     $(ids.file).addEventListener('change', function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () {
-        var j = null;
-        try { j = JSON.parse(r.result); } catch (e) {}
-        var d = isObject(j) && j.app === 'hangul-reading' ? j.data : null;
-        if (!(isObject(d) && isObject(d.stats) && Array.isArray(d.sessions))) { msg('That file is not a Hangul Reading backup.'); return; }
-        if (!window.confirm('Replace your current statistics with this backup? This cannot be undone.')) return;
-        data = clean(d, data.settings);
-        if (words.length) cleanCats();
-        save(); renderSettings(); renderStats(); renderTiles(); renderChoiceStats(); renderChoiceTiles();
-        msg('Backup imported: ' + data.choiceSessions.length + ' quiz and ' + data.sessions.length + ' test sessions.');
+      var f = this.files && this.files[0]; if (!f || pressed !== turn) return;
+      close();
+      msg('');
+      var r = new FileReader(), mine = turn;
+      // Also when the file could not be read; its text is null then.
+      r.onloadend = function () {
+        if (mine !== turn) return;
+        var found = readBackup(r.result);
+        if (!found) { msg('That file is not a Hangul Reading backup.'); return; }
+        renderImportList(list, found, function (ticked) { startImport(ticked, Object.create(null)); },
+          function () { close(); msg(''); screenClosed(); });
       };
       r.readAsText(f);
     });
+    return close;
   }
-  backupBlock({ exp: 'exportBtn', imp: 'importBtn', file: 'importFile', msg: 'backupMsg' });
-  backupBlock({ exp: 'chExportBtn', imp: 'chImportBtn', file: 'chImportFile', msg: 'chBackupMsg' });
+  var closeImportLists = [
+    backupBlock({ exp: 'exportBtn', imp: 'importBtn', file: 'importFile', list: 'importList', msg: 'backupMsg' }),
+    backupBlock({ exp: 'chExportBtn', imp: 'chImportBtn', file: 'chImportFile', list: 'chImportList', msg: 'chBackupMsg' })];
   // Back returns to the Quiz start view and redraws the tiles.
   $('statsBack').addEventListener('click', function () {
     $('quizStats').hidden = true;
@@ -1138,7 +1368,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   var currentTab = 'rules';
   function showTab(name) {
     currentTab = name;
-    $('dataset').hidden = true;
+    SCREENS.forEach(function (s) { $(s).hidden = true; });
     TABS.forEach(function (t) {
       $(t).hidden = t !== name;
       document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', String(t === name));
@@ -1152,11 +1382,36 @@ h2{margin:0;font-size:28px;font-weight:700}
     showTab(b.dataset.tab);
   });
 
+  // ---------- screens ----------
+  // Dataset and Profiles open in place of the current tab panel, or of each other; Back unhides
+  // that panel as it was, so its state (start view, run, statistics) and scroll position are kept.
+  var SCREENS = ['dataset', 'profiles'];
+  var tabScroll = 0;
+  function openScreen(name) {
+    if (!$(currentTab).hidden) tabScroll = window.scrollY;
+    $(currentTab).hidden = true;
+    SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function closeScreen() {
+    SCREENS.forEach(function (s) { $(s).hidden = true; });
+    $(currentTab).hidden = false;
+    window.scrollTo(0, tabScroll);
+    screenClosed();
+  }
+  // The second tap of a double tap on a row or on Back lands on whatever lies under it on the tab, so
+  // for 350 ms after a tap closed the screen, another one at the same place (within 40 px) does nothing.
+  // The buttons on the Profiles screen use this too: each puts other buttons in its place.
+  var lastTap = null, closing = null;
+  function screenClosed() { closing = { tap: lastTap, at: performance.now() }; }
+  document.querySelector('main').addEventListener('click', function (e) {
+    if (closing && performance.now() - closing.at < 350 && Math.abs(e.clientX - closing.tap.clientX) < 40 && Math.abs(e.clientY - closing.tap.clientY) < 40) {
+      e.preventDefault(); e.stopPropagation();
+    } else { lastTap = e; closing = null; }
+  }, true);
+
   // ---------- dataset ----------
-  // Opens in place of the current tab panel; Back unhides that panel as it was, so its state
-  // (start view, run, statistics) and scroll position are kept. All values are set as text
-  // or escaped.
-  var datasetScroll = 0;
+  // All values are set as text or escaped.
   function cellEl(role, text) {
     var c = document.createElement('span');
     c.setAttribute('role', role);
@@ -1188,32 +1443,320 @@ h2{margin:0;font-size:28px;font-weight:700}
   }
   $('datasetBtn').addEventListener('click', function () {
     if (!words.length || !$('dataset').hidden) return;
-    datasetScroll = window.scrollY;
     renderDataset();
-    $(currentTab).hidden = true;
-    $('dataset').hidden = false;
-    window.scrollTo(0, 0);
+    openScreen('dataset');
   });
-  $('datasetBack').addEventListener('click', function () {
-    $('dataset').hidden = true;
-    $(currentTab).hidden = false;
-    window.scrollTo(0, datasetScroll);
+  $('datasetBack').addEventListener('click', closeScreen);
+
+  // ---------- profile ----------
+  // Marks el as Korean when name has Hangul in it.
+  function markName(el, name) {
+    var korean = markKorean(name) !== esc(name);
+    el.classList.toggle('ko', korean);
+    if (korean) el.lang = 'ko'; else el.removeAttribute('lang');
+  }
+  // Sets a profile's name as the text of el.
+  function setName(el, name) {
+    el.textContent = name;
+    markName(el, name);
+  }
+  // Shows the current profile's name on the header button.
+  function renderProfile() {
+    setName($('profileBtn').firstElementChild, data.name);
+    $('profileBtn').setAttribute('aria-label', 'Profile: ' + data.name);
+  }
+  // The number of phrases of the profile with this id, or why there is none yet.
+  function countText(id) {
+    var list = lists[id];
+    if (!list) return listErrors[id] || 'Loading…';
+    return list.length + (list.length === 1 ? ' phrase' : ' phrases');
+  }
+  function profileOf(id) { return store.profiles.filter(function (p) { return p.id === id; })[0]; }
+  // One row per profile: the button that switches to it, Rename and Delete. The row of the profile with
+  // id openId, if given, is drawn by draw instead: a text box for its name, or the warning before a
+  // delete. The names are set as text. A row keeps only the profile's id, because an import puts a new
+  // object in the profile's place.
+  function renderProfiles(openId, draw) {
+    $('profileList').textContent = '';
+    store.profiles.forEach(function (p) {
+      var row = profileRow(p);
+      if (p.id === openId) draw(row, p.name);
+    });
+  }
+  // Adds the row of profile p under the others and returns it.
+  function profileRow(p) {
+    var row = document.createElement('div');
+    row.className = 'profile';
+    row.dataset.id = p.id;
+    $('profileList').appendChild(row);
+    row.innerHTML = '<button type="button" class="mode" aria-pressed="' + (p === data) + '"><b></b><span></span></button>' +
+      '<div class="nav"><button type="button" class="secondary">Rename</button><button type="button" class="secondary">Delete</button></div>';
+    var name = row.querySelector('b'), rename = row.querySelector('.secondary'), del = rename.nextElementSibling;
+    setName(name, p.name);
+    if (p === data) name.insertAdjacentHTML('beforeend', TICK);
+    name.nextElementSibling.textContent = countText(p.id);
+    rename.setAttribute('aria-label', 'Rename ' + p.name);
+    rename.addEventListener('click', function () { renderProfiles(p.id, renderNameForm); screenClosed(); });
+    del.setAttribute('aria-label', 'Delete ' + p.name);
+    // The last profile stays.
+    del.disabled = store.profiles.length === 1;
+    del.addEventListener('click', function () { askDelete(p.id); });
+    return row;
+  }
+  // Updates only the text under each name when a list has loaded, so a tap on a row at that moment
+  // still counts and a name being typed stays.
+  function renderCounts() {
+    all('#profileList .mode').forEach(function (b) { b.lastElementChild.textContent = countText(b.parentNode.dataset.id); });
+  }
+  // The text box in place of a row. Nothing is saved before Save or Enter; every other way out draws the
+  // rows again and drops the typed text.
+  function renderNameForm(row, name) {
+    row.innerHTML = '<form class="answer" novalidate>' +
+      '<input type="text" aria-label="Profile name" autocorrect="off" autocomplete="off" spellcheck="false">' +
+      '<div class="error" role="alert" hidden></div>' +
+      '<div class="nav"><button type="submit" class="primary">Save</button><button type="button" class="secondary">Cancel</button></div></form>';
+    var box = row.querySelector('input'), message = row.querySelector('.error');
+    box.value = name;
+    markName(box, name);
+    box.focus();
+    box.addEventListener('input', function () { markName(box, box.value); message.hidden = true; });
+    row.querySelector('.secondary').addEventListener('click', function () { renderProfiles(); screenClosed(); });
+    row.firstElementChild.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var typed = tidyName(box.value), why = nameError(typed, row.dataset.id);
+      message.textContent = why;
+      message.hidden = !why;
+      if (why) { box.focus(); return; }
+      profileOf(row.dataset.id).name = typed;
+      save();
+      renderProfile();
+      renderProfiles();
+      updateImportLists();
+      screenClosed();
+    });
+  }
+  // A name without spaces at its ends or characters that show nothing (soft hyphen, zero width space,
+  // word joiner, Hangul fillers, byte order mark), and with each Korean syllable as one character: the
+  // same syllable can also be stored as separate letters. U+200D stays, because it joins emoji.
+  function tidyName(name) { return name.replace(/[\u00AD\u200B\u2060\u3164\uFFA0\uFEFF]/g, '').normalize('NFC').trim(); }
+  // Why the profile with this id cannot have this name; empty when it can. Array.from counts an emoji
+  // as one character, where length counts two.
+  function nameError(name, id) {
+    if (!name) return 'Type a name.';
+    if (Array.from(name).length > 20) return 'A name can have at most 20 characters.';
+    var used = store.profiles.some(function (p) { return p.id !== id && tidyName(p.name).toLowerCase() === name.toLowerCase(); });
+    return used ? 'Another profile already has this name.' : '';
+  }
+  // Makes profile p current. First everything open under the old profile is closed, also the list of a
+  // backup file, and a running quiz or test ends as with Quit: its answers stay in the old profile, no
+  // session is saved.
+  function switchProfile(p) {
+    endDeck();
+    endChoice();
+    endQuiz();
+    ['choiceStats', 'quizStats', 'chBackupMsg', 'backupMsg'].forEach(function (id) { $(id).hidden = true; });
+    closeImportLists.forEach(function (close) { close(); });
+    store.current = p.id;
+    data = p;
+    save();
+    renderProfile();
+    showWords();
+    showTab(currentTab);
+    screenClosed();
+  }
+  // Ends a running quiz and a running test without a session. Only what runs is ended, because this opens
+  // the start view, and the other tab may show Statistics.
+  function endRuns() {
+    if (!$('choiceRun').hidden) endChoice();
+    if (!$('quizRun').hidden) endQuiz();
+  }
+  // The question before a switch while a quiz or a test is running; empty when neither is.
+  function switchQuestion() {
+    var running = [];
+    if (!$('choiceRun').hidden) running.push('quiz');
+    if (!$('quizRun').hidden) running.push('test');
+    if (!running.length) return '';
+    return 'Change profile? Answers so far stay in the statistics, but the ' + running.join(' and ') +
+      (running.length > 1 ? ' are' : ' is') + ' not saved.';
+  }
+  // The current profile's row only closes the screen. Another row asks first if something is running;
+  // Cancel changes nothing, so the screen stays open.
+  $('profileList').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode'); if (!b) return;
+    var id = b.parentNode.dataset.id;
+    if (id === data.id) { closeScreen(); return; }
+    var question = switchQuestion();
+    if (question && !window.confirm(question)) return;
+    switchProfile(profileOf(id));
   });
+  // Opens the warning in place of the row. For the current profile a running quiz or test is ended
+  // first, with the question of a switch; Cancel there changes nothing.
+  function askDelete(id) {
+    var question = id === data.id ? switchQuestion() : '';
+    if (question) {
+      if (!window.confirm(question)) return;
+      endRuns();
+    }
+    renderProfiles(id, renderDeleteWarning);
+    screenClosed();
+  }
+  // The final Delete is in the left half, because Delete on the row is in the right half: a second tap
+  // there, however late, cannot delete. Every other way out draws the rows again, as for the text box.
+  function renderDeleteWarning(row, name) {
+    // The rows are in the order of store.profiles. The place, unlike the id, is also right when damaged
+    // storage holds two profiles with the same id.
+    var place = Array.prototype.indexOf.call($('profileList').children, row);
+    row.innerHTML = '<div class="answer"><div class="error" role="alert" style="overflow-wrap:anywhere">Delete ' + markKorean(name) +
+      '? Its Quiz and Test statistics will be lost. This cannot be undone without a backup.</div>' +
+      '<button type="button" class="primary">Export backup first</button>' +
+      '<div class="nav"><button type="button" class="secondary" style="color:var(--bad)">Delete</button><button type="button" class="secondary">Cancel</button></div>' +
+      '<p class="note" hidden></p></div>';
+    var buttons = row.querySelectorAll('button'), note = row.querySelector('.note');
+    buttons[0].addEventListener('click', function () {
+      exportProfiles(function (t) { note.textContent = t; note.hidden = false; });
+    });
+    buttons[1].addEventListener('click', function () { deleteProfile(place); });
+    buttons[2].addEventListener('click', function () { renderProfiles(); screenClosed(); });
+  }
+  // Removes the profile at this place in store.profiles, its statistics, its settings and the saved copy of
+  // its dataset, but never the last one. If it was the current one, the first one left becomes current. The
+  // Profiles screen stays open.
+  function deleteProfile(place) {
+    if (store.profiles.length === 1) return;
+    var gone = store.profiles.splice(place, 1)[0];
+    if (gone === data) { switchProfile(store.profiles[0]); openScreen('profiles'); } else save();
+    renderProfiles();
+    renderAdd();
+    screenClosed();
+    dropCopies();
+  }
+  // The entries of datasets.json that a profile can be made of.
+  function usableSets() {
+    return datasets.filter(function (d) {
+      return isObject(d) && [d.id, d.name, d.file].every(function (v) { return typeof v === 'string' && tidyName(v); });
+    });
+  }
+  // One row per usable dataset, made once when datasets.json has loaded. renderAdd shows the rows of the
+  // datasets without a profile, or the note when there are none, and brings an open import list up to date.
+  function makeAddRows() {
+    var usable = usableSets();
+    usable.forEach(function (set) {
+      var row = document.createElement('div');
+      row.className = 'block';
+      row.dataset.id = set.id;
+      row.innerHTML = '<div class="topbar"><b style="overflow-wrap:anywhere;min-width:0"></b><button type="button" class="secondary" style="padding:0 24px;flex:none">Add</button></div>' +
+        '<div class="error" role="alert" style="overflow-wrap:anywhere" hidden></div>';
+      setName(row.querySelector('b'), set.name);
+      row.querySelector('button').setAttribute('aria-label', 'Add ' + set.name);
+      row.querySelector('button').addEventListener('click', function () { tapAdd(row, set); });
+      $('addList').appendChild(row);
+    });
+    $('addNote').textContent = usable.length && usable.length === datasets.length ? 'All datasets have a profile.'
+      : 'datasets.json has no other dataset that can be used.';
+    renderAdd();
+  }
+  function renderAdd() {
+    var rows = all('#addList > div');
+    rows.forEach(function (row) { row.hidden = !!profileOf(row.dataset.id); });
+    $('addNote').hidden = rows.some(function (row) { return !row.hidden; });
+    updateImportLists();
+  }
+  // Loads the dataset and adds its profile, also when the screen was left meanwhile. Only the new row, the
+  // Delete buttons and the add part change, so an open text box or warning stays, and a running quiz or test
+  // goes on. The button is off until then, so a second tap does nothing.
+  function tapAdd(row, set) {
+    var button = row.querySelector('button'), message = row.querySelector('.error');
+    button.disabled = true;
+    message.hidden = true;
+    loadSet(set).then(function (loaded) {
+      return addProfile(set, loaded) ? '' : 'Could not save ' + markKorean(set.name) + ' on this phone.';
+    }, function () {
+      return 'Could not load ' + markKorean(set.name) + '. Check your connection and try again.';
+    }).then(function (why) {
+      button.disabled = false;
+      message.innerHTML = why;
+      message.hidden = !why;
+      renderAdd();
+      // sw.js may have saved a file that cannot be used; without that copy the next try asks for it again.
+      if (why) dropCopies();
+      // The row under the finger has moved; see screenClosed.
+      if (!$('profiles').hidden) screenClosed();
+    });
+  }
+  // Adds an empty profile for a dataset from loadSet, as the last one. False, with nothing added, when it
+  // cannot be saved: then nothing after it could be saved either.
+  function addProfile(set, loaded) {
+    if (profileOf(set.id)) return true;
+    var p = Object.assign(blank(), { id: set.id, name: freeName(set.name, set.id) });
+    store.profiles.push(p);
+    if (!save()) { store.profiles.pop(); return false; }
+    keepSet(p.id, loaded);
+    all('#profileList button').forEach(function (b) { b.disabled = false; });
+    profileRow(p);
+    return true;
+  }
+  // The name for a new profile: at most 20 characters, with " 2" (then " 3" and so on) if another profile has it.
+  function freeName(name, id) {
+    var letters = Array.from(tidyName(name)), free = letters.slice(0, 20).join('').trim();
+    for (var n = 2; nameError(free, id); n++) free = letters.slice(0, 19 - String(n).length).join('').trim() + ' ' + n;
+    return free;
+  }
+  $('profileBtn').addEventListener('click', function () {
+    if (!$('profiles').hidden) return;
+    renderProfiles();
+    openScreen('profiles');
+  });
+  $('profilesBack').addEventListener('click', closeScreen);
 
   // ---------- boot ----------
   save();
+  renderProfile();
   renderSettings();
   // Rules is the first step of the learning path, so the app opens on it.
   showTab('rules');
-  fetch('words.csv').then(function (r) {
-    if (!r.ok) throw new Error('Could not load words.csv (' + r.status + ').');
-    return r.text();
-  }).then(function (t) {
-    words = toWords(parseCSV(t));
-    $('countLine').textContent = words.length + ' words';
-    var before = data.settings.cats.join('\n');
-    cleanCats();
-    if (data.settings.cats.join('\n') !== before) save();
+  // Loads an app file as kind (text or json). Every error names the file.
+  function loadFile(name, kind) {
+    return fetch(name).then(function (r) {
+      return r.ok ? r[kind]() : Promise.reject(r.status);
+    }).catch(function (e) {
+      throw new Error('Could not load ' + name + (typeof e === 'number' ? ' (' + e + ')' : '') + '.');
+    });
+  }
+  // Saves a loaded dataset for use offline, in the cache of sw.js (the same name there). A copy that is
+  // already there stays: sw.js keeps it fresh, and text may be the older one that sw.js just gave.
+  var CACHE = 'hangul-reading-v2';
+  // None is saved for a profile that was deleted meanwhile.
+  function saveCopy(id, name, text) {
+    if (!('caches' in window)) return;
+    caches.open(CACHE).then(function (c) {
+      return c.match(name).then(function (saved) { return saved || !profileOf(id) || c.put(name, new Response(text)); });
+    }).catch(function () {});
+  }
+  // The list in datasets.json, empty until it has loaded; datasetsWhy says until then why it is not known.
+  var datasets = [], datasetsWhy = 'Loading…';
+  // Removes the saved copy of every dataset without a profile in storage: after a delete, and at each start,
+  // because sw.js may save a copy again when it was still refreshing it. A profile whose delete could not
+  // be saved comes back at the next start, so its copy stays.
+  function dropCopies() {
+    if (!('caches' in window)) return;
+    caches.open(CACHE).then(function (c) {
+      var ids = load().profiles.map(function (p) { return p.id; });
+      return Promise.all(datasets.map(function (d) { return isObject(d) && typeof d.file === 'string' && ids.indexOf(d.id) === -1 && c.delete(d.file); }));
+    }).catch(function () {});
+  }
+  // Points words at the current profile's list and redraws what depends on it, or shows that the list
+  // is still loading or why it did not load. Saved categories are only checked against a list that has phrases.
+  function showWords() {
+    var list = lists[store.current], error = list ? '' : listErrors[store.current];
+    words = list || [];
+    $('countLine').textContent = error ? '' : !list ? 'Loading words…' : words.length ? words.length + ' words' : 'No phrases yet';
+    $('loadError').textContent = error || '';
+    $('loadError').hidden = !error;
+    if (words.length) {
+      var before = data.settings.cats.join('\n');
+      cleanCats();
+      if (data.settings.cats.join('\n') !== before) save();
+    }
     renderSettings();
     $('datasetBtn').disabled = !words.length;
     $('learnStart').disabled = !words.length;
@@ -1222,10 +1765,42 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('choiceStart').disabled = words.length < 4;
     renderTiles();
     renderChoiceTiles();
+  }
+  // Loads the file of a dataset in datasets.json: its phrases, its text and its file name.
+  function loadSet(set) {
+    return loadFile(set.file, 'text').then(function (t) { return { list: toWords(parseCSV(t), set.file), text: t, file: set.file }; });
+  }
+  // Makes a dataset from loadSet the one of the profile with this id, also offline.
+  function keepSet(id, loaded) {
+    lists[id] = loaded.list;
+    saveCopy(id, loaded.file, loaded.text);
+  }
+  // Loads the dataset of profile p. The error of a profile that is not current is only kept.
+  function loadList(p, sets) {
+    var set = sets.filter(function (d) { return isObject(d) && d.id === p.id && typeof d.file === 'string'; })[0];
+    var loading = set ? loadSet(set) : Promise.reject(new Error('datasets.json has no file for ' + p.name + '.'));
+    loading.then(function (loaded) {
+      keepSet(p.id, loaded);
+    }).catch(function (e) {
+      listErrors[p.id] = e.message;
+    }).then(function () {
+      if (p.id === store.current) showWords();
+      renderCounts();
+    });
+  }
+  loadFile('datasets.json', 'json').then(function (sets) {
+    if (!Array.isArray(sets)) throw new Error('datasets.json is not a list of datasets.');
+    datasets = sets;
+    datasetsWhy = '';
+    makeAddRows();
+    store.profiles.forEach(function (p) { loadList(p, sets); });
+    dropCopies();
   }).catch(function (e) {
-    $('countLine').textContent = '';
-    $('loadError').textContent = e.message || 'Could not load words.csv.';
-    $('loadError').hidden = false;
+    store.profiles.forEach(function (p) { listErrors[p.id] = e.message; });
+    $('addNote').textContent = datasetsWhy = e.message;
+    updateImportLists();
+    showWords();
+    renderCounts();
   });
   fetch('rules.json').then(function (r) {
     if (!r.ok) throw new Error('Could not load rules.json (' + r.status + ').');

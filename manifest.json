@@ -1,6 +1,6 @@
 {
-  "name": "Hangul Reading",
-  "short_name": "Hangul Reading",
+  "name": "한글 Reading",
+  "short_name": "한글 Reading",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
